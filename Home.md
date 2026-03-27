@@ -10,18 +10,6 @@ Integrante 2 | correo@uniandes.edu.co
 Integrante 3 | correo@uniandes.edu.co
 Integrante 4 | correo@uniandes.edu.co
 
-
-<hr>
-
-## Equipo
-
-| Nombre | Email |
-| --- | --- |
-| Integrante 1 | correo@uniandes.edu.co |
-| Integrante 2 | correo@uniandes.edu.co |
-| Integrante 3 | correo@uniandes.edu.co |
-| Integrante 4 | correo@uniandes.edu.co |
-
 ---
 
 ## Contenido del Wiki
