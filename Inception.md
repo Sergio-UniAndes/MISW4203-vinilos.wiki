@@ -6,9 +6,9 @@
 
 Campo | Detalle
 -- | --
-Día | Lunes
-Horario | HH:MM – HH:MM (hora Colombia, GMT-5)
-Plataforma | ej. Google Meet / Discord
+Día | Jueves
+Horario | 21:00 – 22:00 (hora Colombia, GMT-5)
+Plataforma | Zoom
 
 </body></html># Inception (Sprint 0)
 
