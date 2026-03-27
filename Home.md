@@ -5,10 +5,10 @@
 
 Nombre | Email
 -- | --
-Integrante 1 | correo@uniandes.edu.co
-Integrante 2 | correo@uniandes.edu.co
-Integrante 3 | correo@uniandes.edu.co
-Integrante 4 | correo@uniandes.edu.co
+Italo Cufiño Novoa | i.cufino@uniandes.edu.co
+Juan Manuel Gutierrez Gomez | jm.gutierrezg1@uniandes.edu.co
+Sergio Ruiz Paez | s.ruizp23@uniandes.edu.co
+Nicolas Munar| n.munar@uniandes.edu.co
 
 ---
 
