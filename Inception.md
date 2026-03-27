@@ -17,16 +17,6 @@ Plataforma | ej. Google Meet / Discord
 
 ---
 
-## Franja de reunión del equipo
-
-| Campo | Detalle |
-| --- | --- |
-| Día | Lunes |
-| Horario | HH:MM – HH:MM (hora Colombia, GMT-5) |
-| Plataforma | _ej. Google Meet / Discord_ |
-
----
-
 ## Reglas de trabajo y contrato de equipo
 
 1. Todos los miembros deben estar disponibles en la franja de los lunes sin excepción.
