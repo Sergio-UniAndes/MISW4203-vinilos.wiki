@@ -1,4 +1,4 @@
-<h1 data-heading="Inception (Sprint 0)">Inception (Sprint 0)</h1>
+<!-- obsidian --><h1 data-heading="Inception (Sprint 0)">Inception (Sprint 0)</h1>
 <p><strong>Duración:</strong> Semanas 1 y 2<br>
 <strong>Objetivo:</strong> Definir backlog, estimar esfuerzo y diseñar UX/UI de las 8 historias de usuario del MVP.</p>
 <hr>
@@ -28,45 +28,6 @@ Semana | Fecha | Participantes | Enlace / Descripción
 -- | -- | -- | --
 Semana 1 | DD/MM/YYYY | Todos | Acta / video / captura
 Semana 2 | DD/MM/YYYY | Todos | Acta / video / captura
-
-# Inception (Sprint 0)
-
-**Duración:** Semanas 1 y 2
-**Objetivo:** Definir backlog, estimar esfuerzo y diseñar UX/UI de las 8 historias de usuario del MVP.
-
----
-
-## Franja de reunión del equipo
-
-**Día:** Lunes
-**Horario:** HH:MM – HH:MM (hora Colombia, GMT-5)
-**Canal/Plataforma:** _ej. Google Meet / Discord_
-
----
-
-## Reglas de trabajo y contrato de equipo
-
-1. Todos los miembros deben estar disponibles en la franja de los lunes sin excepción.
-2. Las decisiones técnicas se toman por consenso; en caso de empate decide el rol de Tech Lead rotativo.
-3. Todo código debe pasar revisión de al menos un compañero antes del merge (Pull Request).
-4. Los commits siguen la convención: `feat:`, `fix:`, `test:`, `docs:`, `chore:`.
-5. Ningún integrante hace push directo a `develop` ni a `main`/`releases`.
-6. Los issues deben actualizarse en el tablero a medida que avanza el trabajo.
-7. Si un integrante tiene un bloqueo, debe comunicarlo antes de 24 horas al equipo.
-8. Las retrospectivas son espacios seguros — se habla de procesos, no de personas.
-
-> _Firma implícita al hacer el primer commit en el repositorio._
-
----
-
-## Evidencia de reuniones
-
-| Semana | Fecha | Participantes | Enlace / Descripción |
-|---|---|---|---|
-| Semana 1 | DD/MM/YYYY | Todos | _Acta / video / captura_ |
-| Semana 2 | DD/MM/YYYY | Todos | _Acta / video / captura_ |
-
----
 
 ## Backlog de producto
 
@@ -150,7 +111,7 @@ Semana 2 | DD/MM/YYYY | Todos | Acta / video / captura
 ## Diseño UX/UI
 
 **Herramienta utilizada:** _Figma / Adobe XD / Marvel_
-**Enlace al prototipo navegable:** [[Ver prototipo](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/_URL_)](_URL_)
+**Enlace al prototipo navegable:** [[Ver prototipo](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/Inception/_URL_)](_URL_)
 
 ### Pantallas diseñadas
 
