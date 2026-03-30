@@ -4,11 +4,11 @@
 <hr>
 <h2>Franja de reunión del equipo</h2>
 
-Campo | Detalle
--- | --
-Día | Martes y Sabado
-Horario | 21:00 – 22:00 (hora Colombia, GMT-5)
-Plataforma | Zoom
+| Campo      | Detalle                              |
+| ---------- | ------------------------------------ |
+| Día        | Martes y Sabado                      |
+| Horario    | 21:00 – 22:00 (hora Colombia, GMT-5) |
+| Plataforma | Zoom                                 |
 
 ---
 
@@ -29,10 +29,10 @@ Plataforma | Zoom
 
 ## Evidencia de reuniones
 
-| Semana | Fecha | Participantes | Enlace / Descripción |
-| --- | --- | --- | --- |
-| Semana 1 | 27/03/2026 | Todos | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDYZpbwWmc2RqEpKQt4EClVAf3VZ0gYWg3AU-RHX3I0VQM?e=RouEcG) |
-| Semana 2 | DD/MM/YYYY | Todos | _Acta / video / captura_ |
+| Semana   | Fecha      | Participantes | Enlace / Descripción                                                                                                                          |
+| -------- | ---------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Semana 1 | 27/03/2026 | Todos         | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDYZpbwWmc2RqEpKQt4EClVAf3VZ0gYWg3AU-RHX3I0VQM?e=RouEcG) |
+| Semana 2 | DD/MM/YYYY | Todos         | _Acta / video / captura_                                                                                                                      |
 
 ---
 
@@ -40,16 +40,16 @@ Plataforma | Zoom
 
 ### Historias de usuario seleccionadas para el MVP
 
-| Id | Nombre | Rol | Puntos | Sprint |
-| --- | --- | --- | --- | --- |
-| HU01 | Consultar catálogo de álbumes | Visitante | _ | Sprint 1 |
-| HU02 | Consultar detalle de un álbum | Visitante | _ | Sprint 1 |
-| HU03 | Consultar listado de artistas | Visitante | _ | Sprint 2 |
-| HU04 | Consultar detalle de un artista | Visitante | _ | Sprint 2 |
-| HU07 | Crear un álbum | Coleccionista | _ | Sprint 2 |
-| HU05 | Consultar listado de coleccionistas | Visitante | _ | Sprint 3 |
-| HU08 | Asociar tracks con un álbum | Coleccionista | _ | Sprint 3 |
-| HU09 | Comentar un álbum | Coleccionista | _ | Sprint 3 |
+| Id   | Nombre                              | Rol           | Puntos | Sprint   |
+| ---- | ----------------------------------- | ------------- | ------ | -------- |
+| HU01 | Consultar catálogo de álbumes       | Visitante     | 2      | Sprint 1 |
+| HU02 | Consultar detalle de un álbum       | Visitante     | 3      | Sprint 1 |
+| HU03 | Consultar listado de artistas       | Visitante     | 2      | Sprint 2 |
+| HU04 | Consultar detalle de un artista     | Visitante     | 3      | Sprint 2 |
+| HU07 | Crear un álbum                      | Coleccionista | 5      | Sprint 2 |
+| HU05 | Consultar listado de coleccionistas | Visitante     | 2      | Sprint 3 |
+| HU08 | Asociar tracks con un álbum         | Coleccionista | 3      | Sprint 3 |
+| HU09 | Comentar un álbum                   | Coleccionista | 2      | Sprint 3 |
 
 > **Escala de estimación (Fibonacci):** 1 · 2 · 3 · 5 · 8 · 13
 
@@ -125,23 +125,23 @@ Plataforma | Zoom
 
 ## Diseño UX/UI
 
-| Campo | Detalle |
-| --- | --- |
-| Herramienta | _Figma / Adobe XD / Marvel_ |
-| Prototipo navegable Sergio | [Ver prototipo 1](https://stitch.withgoogle.com/projects/9783787180103864604) |
-| Prototipo navegable Italo | [Ver prototipo 2](https://stitch.withgoogle.com/projects/13049344339032971858) |
-| Prototipo navegable Juan | [Ver prototipo 3](https://stitch.withgoogle.com/projects/2730579428676429314) |
-| Prototipo navegable  Nicolas | [Ver prototipo 4](https://stitch.withgoogle.com/projects/14868414411332843306) |
+| Campo                       | Detalle                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------ |
+| Herramienta                 | _Figma / Adobe XD / Marvel_                                                    |
+| Prototipo navegable Sergio  | [Ver prototipo 1](https://stitch.withgoogle.com/projects/9783787180103864604)  |
+| Prototipo navegable Italo   | [Ver prototipo 2](https://stitch.withgoogle.com/projects/13049344339032971858) |
+| Prototipo navegable Juan    | [Ver prototipo 3](https://stitch.withgoogle.com/projects/2730579428676429314)  |
+| Prototipo navegable Nicolas | [Ver prototipo 4](https://stitch.withgoogle.com/projects/14868414411332843306) |
 
 ### Pantallas diseñadas
 
-| Pantalla | Historia(s) relacionada(s) |
-| --- | --- |
-| Home / navegación principal | Todas |
-| Lista de álbumes | HU01 |
-| Detalle de álbum | HU02, HU09 |
-| Lista de artistas | HU03 |
-| Detalle de artista | HU04 |
-| Lista de coleccionistas | HU05 |
-| Formulario nuevo álbum | HU07 |
-| Formulario nuevo track | HU08 |
+| Pantalla                    | Historia(s) relacionada(s) |
+| --------------------------- | -------------------------- |
+| Home / navegación principal | Todas                      |
+| Lista de álbumes            | HU01                       |
+| Detalle de álbum            | HU02, HU09                 |
+| Lista de artistas           | HU03                       |
+| Detalle de artista          | HU04                       |
+| Lista de coleccionistas     | HU05                       |
+| Formulario nuevo álbum      | HU07                       |
+| Formulario nuevo track      | HU08                       |
