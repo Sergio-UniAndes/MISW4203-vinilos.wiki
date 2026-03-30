@@ -6,7 +6,7 @@
 
 Campo | Detalle
 -- | --
-Día | Jueves
+Día | Martes y Sabado
 Horario | 21:00 – 22:00 (hora Colombia, GMT-5)
 Plataforma | Zoom
 
