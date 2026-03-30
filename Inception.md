@@ -36,7 +36,7 @@ Plataforma | Zoom
 
 | Semana | Fecha | Participantes | Enlace / Descripción |
 | --- | --- | --- | --- |
-| Semana 1 | DD/MM/YYYY | Todos | _Acta / video / captura_ |
+| Semana 1 | 27/03/2026 | Todos | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDYZpbwWmc2RqEpKQt4EClVAf3VZ0gYWg3AU-RHX3I0VQM?e=RouEcG) |
 | Semana 2 | DD/MM/YYYY | Todos | _Acta / video / captura_ |
 
 ---
@@ -133,7 +133,7 @@ Plataforma | Zoom
 | Campo | Detalle |
 | --- | --- |
 | Herramienta | _Figma / Adobe XD / Marvel_ |
-| Prototipo navegable | [Ver prototipo](_URL_) |
+| Prototipo navegable | [Ver prototipo 1](_URL_) |
 
 ### Pantallas diseñadas
 
