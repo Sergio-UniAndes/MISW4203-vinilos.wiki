@@ -10,11 +10,6 @@ Día | Martes y Sabado
 Horario | 21:00 – 22:00 (hora Colombia, GMT-5)
 Plataforma | Zoom
 
-</body></html># Inception (Sprint 0)
-
-**Duración:** Semanas 1 y 2
-**Objetivo:** Definir backlog, estimar esfuerzo y diseñar UX/UI de las 8 historias de usuario del MVP.
-
 ---
 
 ## Reglas de trabajo y contrato de equipo
