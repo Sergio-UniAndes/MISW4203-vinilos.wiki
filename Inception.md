@@ -129,7 +129,7 @@
 | --------------------------- | ------------------------------------------------------------------------------ |
 | Herramienta                 | _Figma / Adobe XD / Marvel_                                                    |
 | Prototipo navegable Sergio  | [Ver prototipo 1](https://stitch.withgoogle.com/projects/9783787180103864604)  |
-| Prototipo navegable Italo   | [Ver prototipo 2](https://stitch.withgoogle.com/projects/13049344339032971858) |
+| Prototipo navegable Italo   | [Ver prototipo 2 **FINAL**](https://stitch.withgoogle.com/projects/13049344339032971858) |
 | Prototipo navegable Juan    | [Ver prototipo 3](https://stitch.withgoogle.com/projects/2730579428676429314)  |
 | Prototipo navegable Nicolas | [Ver prototipo 4](https://stitch.withgoogle.com/projects/14868414411332843306) |
 
