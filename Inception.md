@@ -32,7 +32,7 @@
 | Semana   | Fecha      | Participantes | Enlace / Descripción                                                                                                                          |
 | -------- | ---------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Semana 1 | 27/03/2026 | Todos         | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDYZpbwWmc2RqEpKQt4EClVAf3VZ0gYWg3AU-RHX3I0VQM?e=RouEcG) |
-| Semana 2 | DD/MM/YYYY | Todos         | _Acta / video / captura_                                                                                                                      |
+| Semana 2 | 06/04/2026 | Todos         | _Acta / video / captura_                                                                                                                      |
 
 ---
 
