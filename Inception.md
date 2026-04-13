@@ -127,7 +127,7 @@
 
 | Campo                       | Detalle                                                                        |
 | --------------------------- | ------------------------------------------------------------------------------ |
-| Herramienta                 | _Figma / Adobe XD / Marvel_                                                    |
+| Herramienta                 | Stitch                                                    |
 | Prototipo navegable   | [Ver prototipo 2 **FINAL**](https://stitch.withgoogle.com/projects/13049344339032971858) |
 
 ### Pantallas diseñadas
