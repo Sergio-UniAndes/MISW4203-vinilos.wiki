@@ -59,7 +59,7 @@
 
 ### HU01 — Consultar catálogo de álbumes
 
-- [ ] Diseño UI: pantalla lista de álbumes
+- [X ] Diseño UI: pantalla lista de álbumes
 - [ ] Implementar llamada `GET /albums` a la API REST
 - [ ] Implementar RecyclerView con cards de álbum
 - [ ] Pruebas Espresso: listar álbumes
@@ -67,7 +67,7 @@
 
 ### HU02 — Consultar detalle de un álbum
 
-- [ ] Diseño UI: pantalla detalle de álbum
+- [X] Diseño UI: pantalla detalle de álbum
 - [ ] Implementar llamada `GET /albums/{id}`
 - [ ] Implementar Fragment de detalle
 - [ ] Pruebas Espresso: navegar al detalle
