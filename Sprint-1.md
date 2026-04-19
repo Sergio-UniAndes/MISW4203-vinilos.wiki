@@ -46,12 +46,6 @@ Implementar la navegación base de la app y las pantallas de consulta del catál
 - **Sesión y permisos en `core:utils`**: `SessionRepository` in-memory (no persiste) + `PermissionsPolicy` consumido por la UI vía banderas — nunca hardcodear permisos.
 - **Navegación desacoplada**: `core:navigation.AppRoute` con constantes; el grafo se arma en `app`.
 
-#### Limitaciones
-
-- `SaveSessionUseCase` en `core:utils` no se usa (redundante con `SelectRoleUseCase`).
-- `RemoteHomeRepository` devuelve lista vacía ante error, sin propagar estado.
-- Sin tests unitarios aún.
-
 ### Diagrama de Componentes
 
 ![](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/component_diagram.png)
@@ -82,24 +76,18 @@ Las aristas llevan la interfaz/método que atraviesan (p. ej. `observeItems()`, 
 - **HU01**: `HomeScreen` ← `HomeViewModel` → `HomeRepository` → `RemoteHomeRepository` → `GET /albums` → mapea a `HomeItem`.
 - **Selección de rol**: `AuthScreen` → `AuthViewModel.onRoleSelectedAndContinue()` → `SessionRepository.saveRole()` → consulta `PermissionsPolicy` → emite `NavigateHome`.
 
-#### Limitaciones
-
-- `RemoteHomeRepository` absorbe errores devolviendo lista vacía (falta estado `Error`).
-- `SaveSessionUseCase` existe pero no se usa (redundante con `SelectRoleUseCase`).
-- Sin tests unitarios aún.
-
 ### Diagramas de Clases
 
 #### Feature Auth
 
 ![](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/class_diagram_feature_auth.png)
 
-Clases
+<u>Clases</u>
 
 - **feature-auth** (verde): `AuthViewModel`, `AuthUiState`, `AuthUiEffect`, `SelectRoleUseCase`.
 - **core:utils** (contexto): `SessionRepository` `«interface»`, `UserRole` `«enum»`.
 
-Decisiones relevantes
+<u>Decisiones relevantes</u>
 
 - **Un use case por operación**: solo `SelectRoleUseCase`, depende de la interfaz (no de la impl), testeable con fake.
 - **Estado vs. efecto**: `AuthUiState` lleva `selectedRole`, `isSubmitting`, `canContinue` (derivada); `AuthUiEffect` es `sealed interface` con `NavigateHome` para eventos one-shot.
@@ -110,14 +98,14 @@ Decisiones relevantes
 
 ![](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/class_diagram_feature_home.png)
 
-Clases
+<u>Clases</u>
 
 - **ui** (naranja): `HomeViewModel`, `HomeUiState`, `HomeUiEffect`, `HomeFilter`, `HomeTab`.
 - **domain** (naranja): `HomeRepository` `«interface»`, `HomeItem`, `ObserveHomeItemsUseCase`.
 - **data** (naranja): `RemoteHomeRepository`, `AlbumDto`.
 - **core:utils** (contexto): `ObserveSessionUseCase`, `ClearSessionUseCase`, `UserSession`, `RolePermissions`.
 
-Decisiones relevantes
+<u>Decisiones relevantes</u>
 
 - **Clean Architecture**: `RemoteHomeRepository ..|> HomeRepository`; `ui` solo habla con use cases. Permite fake/caché/Retrofit sin tocar `ui` ni `domain`.
 - **DTO ↔ dominio separados**: `AlbumDto` (campos nullables, espejo del JSON) vs `HomeItem` (listo para UI). Cambios de backend solo afectan al mapper.
