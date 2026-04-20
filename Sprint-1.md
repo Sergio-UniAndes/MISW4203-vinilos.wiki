@@ -118,7 +118,7 @@ Las aristas llevan la interfaz/método que atraviesan (p. ej. `observeItems()`, 
 
 ## Estrategia de pruebas
 
-_Describir qué se va a probar, con qué herramienta (Espresso), en qué dispositivos/APIs de Android y bajo qué criterios de aceptación._
+- [[Estrategia de Pruebas|Estrategia-de-Pruebas]]
 
 ---
 

@@ -1,0 +1,222 @@
+# Estrategia de Pruebas
+
+> **Documento vivo.** Esta estrategia evoluciona a lo largo de las 3 iteraciones del proyecto. La sección [Alcance por iteración](#6-alcance-por-iteración) se actualiza al inicio de cada sprint; el resto del documento se ajusta solo cuando cambia una decisión estructural (herramienta, framework, criterio).
+
+---
+
+## 1. Propósito
+
+Definir cómo el equipo asegura la calidad funcional de la aplicación móvil **Vinilos** a lo largo de las 3 iteraciones de desarrollo. El documento establece los tipos de prueba que se aplicarán, las herramientas, los criterios de entrada y salida, el manejo de defectos y la responsabilidad de cada miembro del equipo, de forma que cualquier historia de usuario incorporada al proyecto tenga un camino claro de validación.
+
+## 2. Alcance general
+
+### 2.1. En alcance
+
+- Validación funcional de cada historia de usuario (HU) seleccionada por iteración.
+- Pruebas end-to-end (E2E) sobre la UI de la aplicación Android.
+- Pruebas unitarias de la capa de dominio y presentación (`ViewModel`, casos de uso, políticas).
+- Pruebas de integración sobre la capa de datos cuando la HU lo amerite (mapeos, repositorios).
+- Verificación visual y de comportamiento sobre el flujo de navegación entre módulos (`feature-auth`, `feature-home`, y posteriores).
+- Ejecución de las pruebas automatizadas como parte del ciclo local de desarrollo (pre-merge).
+
+### 2.2. Fuera de alcance
+
+- Pruebas de rendimiento, carga o estrés sobre el backend provisto por el curso (no se gestiona ni se aloja por el equipo).
+- Pruebas de seguridad (pentesting, OWASP Mobile).
+- Pruebas de accesibilidad automatizadas (se revisan manualmente en UX, no se miden como criterio de aceptación).
+- Pruebas sobre versiones de Android inferiores a la 5.0 (API 21, Lollipop). El proyecto fija `minSdk = 24` (Android 7.0).
+- Pruebas sobre dispositivos iOS.
+
+## 3. Niveles y tipos de prueba
+
+La estrategia sigue una pirámide de pruebas adaptada al contexto Android + Compose:
+
+| Nivel          | Tipo                                          | Objetivo                                                                                                 | Herramienta                                                     |
+| -------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Base           | Pruebas unitarias (JVM)                       | Validar lógica de `ViewModel`, casos de uso y políticas de permisos sin depender de Android.             | JUnit 4 + `kotlinx-coroutines-test`                             |
+| Intermedio     | Pruebas de integración / componentes          | Validar mapeos de DTO a modelo de dominio y repositorios contra respuestas simuladas del microservicio.  | JUnit 4 + fakes en memoria                                      |
+| Superior       | Pruebas E2E automatizadas (UI instrumentadas) | Validar flujos completos de la aplicación ejecutándose sobre un dispositivo/emulador Android.            | **Espresso** + **Compose UI Test** (`createAndroidComposeRule`) |
+| Complementario | Pruebas E2E manuales                          | Cubrir escenarios exploratorios, visuales y de experiencia difíciles de automatizar.                     | Plan de casos de prueba + dispositivos físicos/emuladores       |
+| Complementario | Pruebas basadas en APIs                       | Validar contratos del microservicio de álbumes, artistas, tracks y coleccionistas desde fuera de la app. | Postman / `curl` documentados en la wiki                        |
+
+**Nota sobre Espresso + Compose.** Dado que la UI de Vinilos está construida 100% en Jetpack Compose (no hay XML), las pruebas E2E automatizadas se implementan combinando:
+
+- `androidx.test.espresso:espresso-core` para navegación, lanzamiento de actividad e interacciones de sistema.
+- `androidx.compose.ui:ui-test-junit4` (`createAndroidComposeRule`, `onNodeWithText`, `performClick`, `waitUntil`, etc.) para localización e interacción con nodos Compose.
+
+Ambas bibliotecas conviven en el mismo test y se consideran parte del stack "Espresso" a efectos de esta estrategia, siguiendo la práctica oficial de Android para apps Compose.
+
+## 4. Principios y prácticas
+
+1. **Pruebas continuas.** Cada historia de usuario entra a la rama de desarrollo con sus pruebas automatizadas asociadas. Un PR sin pruebas para la HU que implementa no se aprueba.
+2. **Una HU, un conjunto de escenarios.** Por cada HU seleccionada en la iteración existirá al menos un escenario E2E automatizado que recorra su camino feliz y, cuando aplique, un escenario alterno (error, permisos insuficientes, red caída).
+3. **Aislamiento de dependencias externas.** Las pruebas unitarias de `ViewModel` y casos de uso no deben depender de la red, del almacenamiento ni del dispatcher principal. Se usan `FakeRepository`, `MainDispatcherRule` y `StandardTestDispatcher`.
+4. **Determinismo.** Las pruebas E2E usan `waitUntil` sobre estados semánticos observables (por ejemplo, presencia de un texto) y no `Thread.sleep`. Ver `AuthHomeFlowTest` como referencia.
+5. **Trazabilidad.** Cada escenario automatizado referencia en su nombre o comentario la HU que cubre (ej. `selectingVisitor_navigatesToHome` ↔ flujo de autenticación previo a HU01).
+6. **Defectos como issues.** Cualquier defecto encontrado durante la ejecución (manual o automatizada) se reporta como _issue_ en el repositorio con la etiqueta `bug`, la HU afectada y los pasos para reproducirlo.
+
+## 5. Entornos y datos de prueba
+
+### 5.1. Dispositivos y versiones
+
+- **Objetivo de soporte declarado por el curso:** Android Lollipop (API 21) y superior.
+- **Objetivo real del proyecto:** Android 7.0 (API 24) y superior, por dependencias del stack Compose utilizado.
+- **Emuladores de referencia:** Medium Phone (Pixel) con Android 14 (API 34) para ejecución diaria; emuladores con API 24 y API 28 para verificación de compatibilidad antes de cada release.
+- **JDK de ejecución:** 21, alineado con la configuración del proyecto (`sourceCompatibility = VERSION_21`).
+
+### 5.2. Backend y datos
+
+- La aplicación consume el microservicio REST del curso.
+- Durante el desarrollo local, el servicio se expone en `http://localhost:3000/`, accedido desde el emulador Android como `http://10.0.2.2:3000/`.
+- En pruebas unitarias del repositorio remoto se usan respuestas simuladas (strings JSON) para validar `AlbumMapper` y parsing, sin levantar el servicio real.
+- En pruebas E2E automatizadas que dependen del backend, se asume el servicio arriba; si no es posible garantizarlo en CI local, el escenario se marca como manual en el inventario de casos.
+
+### 5.3. Sesión y roles
+
+La aplicación maneja dos roles (`Visitor`, `Collector`) almacenados en memoria. Los escenarios de prueba deben cubrir ambas perspectivas cuando la HU implica permisos diferenciados (p. ej., HU07 solo aplica a `Collector`).
+
+## 6. Alcance por iteración
+
+La distribución de historias de usuario a lo largo de los 3 sprints es la siguiente:
+
+| Id   | Nombre                              | Rol           | Puntos | Sprint   |
+| ---- | ----------------------------------- | ------------- | ------ | -------- |
+| HU01 | Consultar catálogo de álbumes       | Visitante     | 2      | Sprint 1 |
+| HU02 | Consultar detalle de un álbum       | Visitante     | 3      | Sprint 1 |
+| HU03 | Consultar listado de artistas       | Visitante     | 2      | Sprint 2 |
+| HU04 | Consultar detalle de un artista     | Visitante     | 3      | Sprint 2 |
+| HU07 | Crear un álbum                      | Coleccionista | 5      | Sprint 2 |
+| HU05 | Consultar listado de coleccionistas | Visitante     | 2      | Sprint 3 |
+| HU08 | Asociar tracks con un álbum         | Coleccionista | 3      | Sprint 3 |
+| HU09 | Comentar un álbum                   | Coleccionista | 2      | Sprint 3 |
+
+### Iteración 1 (actual)
+
+- **Foco de pruebas:** E2E manuales y basadas en APIs + E2E automatizadas con Espresso/Compose UI Test, complementadas con unitarias sobre `ViewModel` y casos de uso.
+- **HUs cubiertas:** HU01 (consultar catálogo de álbumes) y HU02 (consultar detalle de un álbum), ambas desde el rol _Visitante_.
+- **Entregables de prueba:** inventario de casos, scripts automatizados en el módulo correspondiente (`app/src/androidTest`, `feature-*/src/test`), reporte de ejecución y _issues_ de defectos encontrados.
+- **Observaciones:** el flujo de selección de rol (pantalla de autenticación) no corresponde a una HU formal, pero es precondición para llegar a la pantalla de catálogo, por lo que se incluye en los escenarios E2E como paso previo al flujo de HU01 y HU02.
+
+### Iteración 2 _(a completar al iniciar el sprint 2)_
+
+- **Foco de pruebas:** _(pendiente)_.
+- **HUs cubiertas:** HU03 (listado de artistas), HU04 (detalle de artista) y HU07 (crear álbum, rol _Coleccionista_).
+
+### Iteración 3 _(a completar al iniciar el sprint 3)_
+
+- **Foco de pruebas:** _(pendiente)_.
+- **HUs cubiertas:** HU05 (listado de coleccionistas), HU08 (asociar tracks a un álbum) y HU09 (comentar un álbum).
+
+## 7. Organización del código de pruebas
+
+```text
+app/
+  src/
+    androidTest/kotlin/...   # Pruebas E2E instrumentadas (Espresso + Compose UI Test)
+feature-auth/
+  src/
+    test/kotlin/...          # Pruebas unitarias JVM (ViewModel, use cases)
+feature-home/
+  src/
+    test/kotlin/...          # Pruebas unitarias JVM (ViewModel, use cases)
+core/utils/
+  src/
+    test/kotlin/...          # Pruebas de políticas de permisos y repositorios en memoria
+```
+
+**Convenciones:**
+
+- Los tests instrumentados que recorren varios módulos viven en `:app` porque es el único módulo con `MainActivity` y el grafo de navegación completo.
+- Los tests unitarios viven en el módulo del componente bajo prueba.
+- Fakes y utilidades de prueba (p. ej., `MainDispatcherRule`) se duplican por módulo mientras no exista un módulo `:core:testing`; cuando existan 2 o más duplicados se promoverán a ese módulo.
+
+## 8. Criterios de entrada y salida
+
+### 8.1. Entrada a la ejecución de pruebas de una HU
+
+- La HU tiene criterios de aceptación escritos en el _issue_ correspondiente.
+- El código de la HU compila localmente (`./gradlew assembleDebug` exitoso).
+- El backend requerido por la HU está disponible en el entorno local o mockeado.
+
+### 8.2. Salida (definition of done de pruebas) de una HU
+
+- Existe al menos un escenario E2E automatizado que cubre el camino feliz de la HU y se ejecuta verde en el emulador de referencia.
+- Las pruebas unitarias del `ViewModel` / caso de uso asociado se ejecutan verdes (`./gradlew test`).
+- Los defectos detectados están reportados como _issues_ y, si son bloqueantes, resueltos antes del release.
+- El inventario de casos de prueba de la iteración está actualizado en el repositorio.
+
+### 8.3. Criterio de salida del sprint
+
+- 100% de los escenarios E2E automatizados de las HUs seleccionadas se ejecutan verdes.
+- No existen _issues_ etiquetados como `bug` + `blocker` abiertos.
+- Los resultados de la última ejecución se adjuntan en la wiki o en el _release_ etiquetado.
+
+## 9. Gestión de defectos
+
+Todo defecto encontrado se reporta como _issue_ de GitHub con la siguiente información mínima:
+
+- **Título:** `[BUG] <resumen>`.
+- **Labels:** `bug`, severidad (`blocker` / `major` / `minor`), HU afectada (`hu01`, `hu02`, …).
+- **Cuerpo:** pasos para reproducir, resultado esperado, resultado obtenido, entorno (dispositivo, versión de Android, versión de la app).
+- **Evidencia:** screenshot o log cuando aplique.
+
+Los defectos se priorizan en la reunión semanal del equipo y se asignan a un responsable. Los _blockers_ detienen el release.
+
+## 10. Roles y responsabilidades
+
+Todos los miembros del equipo son responsables de la calidad. De forma operativa:
+
+- **Autor de la HU:** escribe y mantiene las pruebas unitarias y E2E automatizadas de su HU.
+- **Revisor del PR:** verifica que las pruebas existan, cubran los criterios de aceptación y corran verdes antes de aprobar.
+- **QA rotativo de la iteración:** un miembro del equipo designado por sprint coordina la ejecución manual exploratoria, el inventario de casos y la recolección de resultados en la wiki.
+
+## 11. Herramientas y versiones
+
+| Herramienta                          | Versión / referencia | Uso                                                |
+| ------------------------------------ | -------------------- | -------------------------------------------------- |
+| JUnit                                | 4.13.2               | Framework de pruebas unitarias e instrumentadas    |
+| kotlinx-coroutines-test              | 1.8.1                | Control de dispatchers y tiempo virtual en pruebas |
+| androidx.test.ext:junit              | 1.3.0                | Runner para pruebas instrumentadas                 |
+| androidx.test.espresso:espresso-core | 3.7.0                | Interacciones a nivel de sistema Android           |
+| androidx.compose.ui:ui-test-junit4   | BOM 2024.06.00       | Interacciones sobre árbol semántico de Compose     |
+| androidx.compose.ui:ui-test-manifest | BOM 2024.06.00       | Soporte de test rules en debug                     |
+| Android Studio                       | Koala+               | IDE de ejecución local                             |
+| Postman / curl                       | —                    | Validación manual de la API REST del curso         |
+
+## 12. Ejecución
+
+### 12.1. Comandos locales
+
+- **Todas las pruebas unitarias JVM:**
+
+  ```bash
+  ./gradlew test
+  ```
+
+- **Pruebas instrumentadas (requiere emulador o dispositivo conectado):**
+
+  ```bash
+  ./gradlew connectedDebugAndroidTest
+  ```
+
+- **Solo un módulo:**
+
+  ```bash
+  ./gradlew :feature-auth:test
+  ./gradlew :app:connectedDebugAndroidTest
+  ```
+
+### 12.2. Reporte
+
+Los reportes HTML generados por Gradle quedan en:
+
+- `feature-*/build/reports/tests/testDebugUnitTest/index.html` (unitarias)
+- `app/build/reports/androidTests/connected/index.html` (instrumentadas)
+
+Al cierre de cada iteración se adjunta un resumen de los resultados (número de casos, pasados/fallidos, defectos abiertos) en la página _Reporte de pruebas — Iteración N_ de la wiki.
+
+## 13. Historial de cambios
+
+| Fecha    | Iteración | Cambio                         |
+| -------- | --------- | ------------------------------ |
+| Sprint 1 | 1         | Versión inicial del documento. |
