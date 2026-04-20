@@ -169,6 +169,6 @@ _Completar al cierre del sprint._
 
 ## Evidencia de reuniones
 
-| Semana   | Fecha      | Participantes | Enlace / Descripción                                                                                                        |
-| -------- | ---------- | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Semana 3 | DD/MM/YYYY | Todos         | https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDiDa0F6uvqRa0duvXLLvh7AXG7D4sGN00rofFc6OqU788 |
+| Semana   | Fecha      | Participantes | Enlace / Descripción                                                                                                                 |
+| -------- | ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Semana 3 | DD/MM/YYYY | Todos         | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDiDa0F6uvqRa0duvXLLvh7AXG7D4sGN00rofFc6OqU788) |
