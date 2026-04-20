@@ -14,10 +14,10 @@ Implementar la navegación base de la app y las pantallas de consulta del catál
 
 ## Historias de usuario
 
-| Id   | Nombre                        | Puntos | Responsable |
-| ---- | ----------------------------- | ------ | ----------- |
-| HU01 | Consultar catálogo de álbumes | \_     | \_          |
-| HU02 | Consultar detalle de un álbum | \_     | \_          |
+| Id   | Nombre                        | Puntos | Responsable  |
+| ---- | ----------------------------- | ------ | ------------ |
+| HU01 | Consultar catálogo de álbumes | 2      | Ítalo Cufiño |
+| HU02 | Consultar detalle de un álbum | 3      | \_           |
 
 ---
 
@@ -167,8 +167,8 @@ _Completar al cierre del sprint._
 
 ---
 
-## Evidencia de reunión
+## Evidencia de reuniones
 
-| Fecha      | Participantes | Enlace / Descripción |
-| ---------- | ------------- | -------------------- |
-| DD/MM/YYYY | Todos         | \_                   |
+| Semana   | Fecha      | Participantes | Enlace / Descripción                                                                                                        |
+| -------- | ---------- | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Semana 3 | DD/MM/YYYY | Todos         | https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDiDa0F6uvqRa0duvXLLvh7AXG7D4sGN00rofFc6OqU788 |

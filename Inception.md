@@ -32,7 +32,7 @@
 | Semana   | Fecha      | Participantes | Enlace / Descripción                                                                                                                          |
 | -------- | ---------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
 | Semana 1 | 27/03/2026 | Todos         | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDYZpbwWmc2RqEpKQt4EClVAf3VZ0gYWg3AU-RHX3I0VQM?e=RouEcG) |
-| Semana 2 | 06/04/2026 | Todos         | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDng3a8smsoRb2Ml4R8HmejAQTwyXkuwDhwUOBrocAmiYs?e=lvZdP9)                                                                                                                     |
+| Semana 2 | 06/04/2026 | Todos         | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDng3a8smsoRb2Ml4R8HmejAQTwyXkuwDhwUOBrocAmiYs?e=lvZdP9) |
 
 ---
 
@@ -59,7 +59,7 @@
 
 ### HU01 — Consultar catálogo de álbumes
 
-- [X] Diseño UI: pantalla lista de álbumes
+- [x] Diseño UI: pantalla lista de álbumes
 - [ ] Implementar llamada `GET /albums` a la API REST
 - [ ] Implementar RecyclerView con cards de álbum
 - [ ] Pruebas Espresso: listar álbumes
@@ -67,7 +67,7 @@
 
 ### HU02 — Consultar detalle de un álbum
 
-- [X] Diseño UI: pantalla detalle de álbum
+- [x] Diseño UI: pantalla detalle de álbum
 - [ ] Implementar llamada `GET /albums/{id}`
 - [ ] Implementar Fragment de detalle
 - [ ] Pruebas Espresso: navegar al detalle
@@ -125,10 +125,10 @@
 
 ## Diseño UX/UI
 
-| Campo                       | Detalle                                                                        |
-| --------------------------- | ------------------------------------------------------------------------------ |
-| Herramienta                 | Stitch                                                    |
-| Prototipo navegable   | [Ver prototipo 2 **FINAL**](https://stitch.withgoogle.com/projects/13049344339032971858) |
+| Campo               | Detalle                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| Herramienta         | Stitch                                                                                   |
+| Prototipo navegable | [Ver prototipo 2 **FINAL**](https://stitch.withgoogle.com/projects/13049344339032971858) |
 
 ### Pantallas diseñadas
 
