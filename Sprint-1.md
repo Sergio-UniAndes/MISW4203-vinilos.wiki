@@ -126,22 +126,57 @@ Las aristas llevan la interfaz/método que atraviesan (p. ej. `observeItems()`, 
 
 ### Inventario de pruebas
 
-| Id   | Historia | Tipo     | Descripción                                           | Resultado |
-| ---- | -------- | -------- | ----------------------------------------------------- | --------- |
-| TC01 | HU01     | Espresso | Verificar que la lista de álbumes carga correctamente | \_        |
-| TC02 | HU01     | Espresso | Verificar mensaje cuando no hay álbumes               | \_        |
-| TC03 | HU02     | Espresso | Navegar al detalle desde la lista                     | \_        |
-| TC04 | HU02     | Espresso | Verificar datos del detalle del álbum                 | \_        |
+El inventario incluye pruebas unitarias (JVM) sobre `ViewModel` y casos de uso, y pruebas E2E instrumentadas sobre el flujo completo de la aplicación (combinación de Espresso + Compose UI Test, ejecutadas sobre emulador/dispositivo Android).
+
+| Id   | Historia            | Tipo         | Ubicación                                                                                         | Descripción                                                                                                                                         | Estado      |
+| ---- | ------------------- | ------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| TC01 | HU01                | E2E          | `app/src/androidTest/.../AuthHomeFlowTest#authScreen_displaysMainOptions`                         | Al abrir la app se muestra la pantalla de selección de rol con las opciones _Visitor_, _Collector_ y el botón _Get Started_.                        | ✅ Pasa     |
+| TC02 | HU01                | E2E          | `app/src/androidTest/.../AuthHomeFlowTest#selectingVisitor_navigatesToHome`                       | Al seleccionar el rol _Visitor_ y continuar, la app navega a la pantalla principal _Vinilos_ con el catálogo de álbumes visible.                    | ✅ Pasa     |
+| TC03 | HU01                | E2E          | `app/src/androidTest/.../AuthHomeFlowTest#homeBackButton_returnsToAuth`                           | Desde la pantalla de catálogo, al pulsar el botón de retroceso (_Back_), la app regresa a la selección de rol.                                      | ✅ Pasa     |
+| TC04 | HU01                | Unitaria JVM | `feature-home/src/test/.../HomeViewModelTest#initialState_usesSessionAndItems`                    | El estado inicial del `HomeViewModel` carga sesión + ítems, con filtro _Recently Added_ y _featured item_ del año más reciente.                     | ✅ Pasa     |
+| TC05 | HU01                | Unitaria JVM | `feature-home/src/test/.../HomeViewModelTest#onFilterSelected_appliesGenreFilter`                 | Al seleccionar un filtro de género (_Rock_), el estado expone solo los álbumes de ese género, ordenados por año descendente.                        | ✅ Pasa     |
+| TC06 | HU01                | Unitaria JVM | `feature-home/src/test/.../HomeViewModelTest#onTabSelected_updatesSelectedTab`                    | Al cambiar la pestaña inferior (_Albums_ → _Artists_), el estado refleja la pestaña seleccionada.                                                   | ✅ Pasa     |
+| TC07 | HU01                | Unitaria JVM | `feature-home/src/test/.../HomeViewModelTest#onChangeProfile_clearsSessionAndEmitsNavigateAuth`   | Al salir del perfil desde la pantalla principal, la sesión se limpia y se emite el efecto `NavigateAuth`.                                           | ✅ Pasa     |
+| TC08 | HU01 (precondición) | Unitaria JVM | `feature-auth/src/test/.../AuthViewModelTest#onGetStarted_withRole_savesRoleAndEmitsNavigateHome` | Al confirmar un rol desde la pantalla de autenticación, se persiste en la sesión y se emite `NavigateHome` (precondición para acceder al catálogo). | ✅ Pasa     |
+| TC09 | HU02                | E2E          | _(pendiente)_                                                                                     | Desde el listado de álbumes, al tocar un álbum la app navega a la pantalla de detalle correspondiente.                                              | ⏳ Planeado |
+| TC10 | HU02                | E2E          | _(pendiente)_                                                                                     | La pantalla de detalle muestra nombre, portada, género, año de lanzamiento, descripción y sello discográfico del álbum seleccionado.                | ⏳ Planeado |
+| TC11 | HU02                | E2E          | _(pendiente)_                                                                                     | Desde la pantalla de detalle, el botón de retroceso regresa al listado de álbumes manteniendo el estado (filtro seleccionado).                      | ⏳ Planeado |
+| TC12 | HU02                | Unitaria JVM | _(pendiente)_                                                                                     | `AlbumDetailViewModel` expone el estado del álbum consultado a partir del id recibido por navegación.                                               | ⏳ Planeado |
+
+**Estados posibles:**
+
+- ✅ **Pasa**: implementado y en verde en la última ejecución.
+- ❌ **Falla**: implementado pero con resultado fallido — debe haber un _issue_ asociado.
+- ⏳ **Planeado**: definido en el inventario, pendiente de implementación en el sprint actual.
+- ⏸️ **Bloqueado**: no se puede ejecutar por una dependencia externa (backend caído, HU predecesora incompleta, etc.).
 
 ### Script / Casos de prueba en Espresso
 
-_Enlace a los archivos de prueba en el repositorio o descripción de los casos._
+Los scripts de prueba automatizados están versionados en el repositorio:
+
+- **E2E instrumentadas** (`:app`): [`app/src/androidTest/kotlin/com/misw4203/vinilos/app/AuthHomeFlowTest.kt`](../blob/main/app/src/androidTest/kotlin/com/misw4203/vinilos/app/AuthHomeFlowTest.kt) — cubre TC01, TC02 y TC03.
+- **Unitarias de `feature-home`**: [`feature-home/src/test/kotlin/com/misw4203/vinilos/feature/home/ui/HomeViewModelTest.kt`](../blob/main/feature-home/src/test/kotlin/com/misw4203/vinilos/feature/home/ui/HomeViewModelTest.kt) — cubre TC04, TC05, TC06 y TC07.
+- **Unitarias de `feature-auth`**: [`feature-auth/src/test/kotlin/com/misw4203/vinilos/feature/auth/ui/AuthViewModelTest.kt`](../blob/main/feature-auth/src/test/kotlin/com/misw4203/vinilos/feature/auth/ui/AuthViewModelTest.kt) — cubre TC08.
+
+**Ejecución local:**
+
+```bash
+# Pruebas unitarias (JVM)
+./gradlew test
+
+# Pruebas E2E instrumentadas (requiere emulador o dispositivo conectado)
+./gradlew connectedDebugAndroidTest
+```
+
+Los reportes HTML generados quedan en `feature-*/build/reports/tests/` y `app/build/reports/androidTests/connected/`.
 
 ### Reporte de defectos
 
-| Id  | Descripción | Severidad | Estado |
-| --- | ----------- | --------- | ------ |
-| —   | —           | —         | —      |
+Los defectos detectados durante la ejecución de pruebas se reportan como _issues_ en el repositorio con la etiqueta `bug` y la HU afectada (`hu01`, `hu02`, …), siguiendo el procedimiento descrito en la [estrategia de pruebas](Estrategia-de-Pruebas#9-gestión-de-defectos).
+
+| Id  | Descripción                                    | HU  | Severidad | Estado | Issue |
+| --- | ---------------------------------------------- | --- | --------- | ------ | ----- |
+| —   | Sin defectos abiertos al corte de la semana 3. | —   | —         | —      | —     |
 
 ---
 
