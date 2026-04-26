@@ -31,13 +31,14 @@ Definir cómo el equipo asegura la calidad funcional de la aplicación móvil **
 
 La estrategia sigue una pirámide de pruebas adaptada al contexto Android + Compose:
 
-| Nivel          | Tipo                                          | Objetivo                                                                                                 | Herramienta                                                     |
-| -------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Base           | Pruebas unitarias (JVM)                       | Validar lógica de `ViewModel`, casos de uso y políticas de permisos sin depender de Android.             | JUnit 4 + `kotlinx-coroutines-test`                             |
-| Intermedio     | Pruebas de integración / componentes          | Validar mapeos de DTO a modelo de dominio y repositorios contra respuestas simuladas del microservicio.  | JUnit 4 + fakes en memoria                                      |
-| Superior       | Pruebas E2E automatizadas (UI instrumentadas) | Validar flujos completos de la aplicación ejecutándose sobre un dispositivo/emulador Android.            | **Espresso** + **Compose UI Test** (`createAndroidComposeRule`) |
-| Complementario | Pruebas E2E manuales                          | Cubrir escenarios exploratorios, visuales y de experiencia difíciles de automatizar.                     | Plan de casos de prueba + dispositivos físicos/emuladores       |
-| Complementario | Pruebas basadas en APIs                       | Validar contratos del microservicio de álbumes, artistas, tracks y coleccionistas desde fuera de la app. | Postman / `curl` documentados en la wiki                        |
+| Nivel          | Tipo                                          | Objetivo                                                                                                                             | Herramienta                                                     |
+| -------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| Base           | Pruebas unitarias (JVM)                       | Validar lógica de `ViewModel`, casos de uso y políticas de permisos sin depender de Android.                                         | JUnit 4 + `kotlinx-coroutines-test`                             |
+| Intermedio     | Pruebas de mapeo y repositorio                | Validar `AlbumMapper` (DTO → dominio) y `RemoteHomeRepository` contra un fake del `HomeService` (sin red).                           | JUnit 4 + fakes en memoria                                      |
+| Intermedio     | Pruebas del Service Adapter (HTTP)            | Validar `HttpHomeService` (transporte + parseo JSON) contra respuestas simuladas, incluidos códigos de error y payloads malformados. | JUnit 4 + `okhttp3:mockwebserver` + `org.json:json` real        |
+| Superior       | Pruebas E2E automatizadas (UI instrumentadas) | Validar flujos completos de la aplicación ejecutándose sobre un dispositivo/emulador Android.                                        | **Espresso** + **Compose UI Test** (`createAndroidComposeRule`) |
+| Complementario | Pruebas E2E manuales                          | Cubrir escenarios exploratorios, visuales y de experiencia difíciles de automatizar.                                                 | Plan de casos de prueba + dispositivos físicos/emuladores       |
+| Complementario | Pruebas basadas en APIs                       | Validar contratos del microservicio de álbumes, artistas, tracks y coleccionistas desde fuera de la app.                             | Postman / `curl` documentados en la wiki                        |
 
 **Nota sobre Espresso + Compose.** Dado que la UI de Vinilos está construida 100% en Jetpack Compose (no hay XML), las pruebas E2E automatizadas se implementan combinando:
 
@@ -66,9 +67,11 @@ Ambas bibliotecas conviven en el mismo test y se consideran parte del stack "Esp
 
 ### 5.2. Backend y datos
 
-- La aplicación consume el microservicio REST del curso.
+- La aplicación consume el microservicio REST del curso (`GET /albums`, `GET /albums/{id}` para HU01 y HU02).
 - Durante el desarrollo local, el servicio se expone en `http://localhost:3000/`, accedido desde el emulador Android como `http://10.0.2.2:3000/`.
-- En pruebas unitarias del repositorio remoto se usan respuestas simuladas (strings JSON) para validar `AlbumMapper` y parsing, sin levantar el servicio real.
+- En pruebas del adapter HTTP (`HttpHomeServiceTest`) se levanta un `MockWebServer` por test que sirve payloads canónicos para validar parseo, códigos de error (404, 500), payloads malformados, arrays vacíos y entradas no-objeto. Esto cubre HU01 (`getAlbums`) y HU02 (`getAlbum`) sin tocar el backend real.
+- En pruebas del repositorio (`RemoteHomeRepositoryTest`) se usa un `FakeHomeService` para aislar el mapeo DTO → dominio del transporte.
+- Las pruebas unitarias usan la implementación real de `org.json` (vía `testImplementation("org.json:json:20240303")`) en vez de los stubs de Android, que no implementan métodos como `JSONArray.length()`.
 - En pruebas E2E automatizadas que dependen del backend, se asume el servicio arriba; si no es posible garantizarlo en CI local, el escenario se marca como manual en el inventario de casos.
 
 ### 5.3. Sesión y roles
@@ -92,10 +95,18 @@ La distribución de historias de usuario a lo largo de los 3 sprints es la sigui
 
 ### Iteración 1 (actual)
 
-- **Foco de pruebas:** E2E manuales y basadas en APIs + E2E automatizadas con Espresso/Compose UI Test, complementadas con unitarias sobre `ViewModel` y casos de uso.
-- **HUs cubiertas:** HU01 (consultar catálogo de álbumes) y HU02 (consultar detalle de un álbum), ambas desde el rol _Visitante_.
-- **Entregables de prueba:** inventario de casos, scripts automatizados en el módulo correspondiente (`app/src/androidTest`, `feature-*/src/test`), reporte de ejecución y _issues_ de defectos encontrados.
-- **Observaciones:** el flujo de selección de rol (pantalla de autenticación) no corresponde a una HU formal, pero es precondición para llegar a la pantalla de catálogo, por lo que se incluye en los escenarios E2E como paso previo al flujo de HU01 y HU02.
+- **Foco de pruebas:** E2E manuales y basadas en APIs + E2E automatizadas con Espresso/Compose UI Test, complementadas con unitarias sobre `ViewModel`, casos de uso, mapper y la nueva capa de Service Adapter HTTP.
+- **HUs cubiertas:** HU01 (consultar catálogo de álbumes) y HU02 (consultar detalle de un álbum), ambas desde el rol _Visitante_; los escenarios de visibilidad de acciones por rol también se ejercitan desde _Coleccionista_ como precondición para HU07–HU09.
+- **Cobertura por capa:**
+  - **UI / ViewModels:** `HomeViewModel` (HU01), `AlbumDetailViewModel` (HU02), `AuthViewModel` (precondición), `BootstrapViewModel` (arranque).
+  - **Dominio / mappers:** `AlbumMapper` con casos límite (campos faltantes, fallbacks, `cover` vs `image`, ratings clamped, etc.).
+  - **Datos / Service Adapter:** `RemoteHomeRepository` con fake `HomeService` (mapeo) + `HttpHomeService` con `MockWebServer` (transporte + parseo + manejo de errores).
+  - **`core:utils`:** `DefaultPermissionsPolicy` (matriz de roles) e `InMemorySessionRepository` (ciclo de vida de la sesión).
+  - **E2E:** flujo `Bootstrap → Auth → Home`, navegación a detalle de álbum (HU02) y diferenciación visual por rol.
+- **Entregables de prueba:** inventario de casos en la página `Sprint-1`, scripts automatizados en el módulo correspondiente (`app/src/androidTest`, `feature-*/src/test`, `core/utils/src/test`), reporte de ejecución y _issues_ de defectos encontrados.
+- **Observaciones:**
+  - El flujo de selección de rol (pantalla de autenticación) no corresponde a una HU formal, pero es precondición para llegar a la pantalla de catálogo, por lo que se incluye en los escenarios E2E como paso previo al flujo de HU01 y HU02.
+  - Tras la introducción del patrón **Service Adapter** (`HomeService` / `HttpHomeService`), el repositorio y el adaptador HTTP se prueban por separado: el primero con un fake del service (rápido, sin red), el segundo contra `MockWebServer` (transporte real, payloads simulados). Este split queda como referencia para nuevos servicios de iteraciones siguientes.
 
 ### Iteración 2 _(a completar al iniciar el sprint 2)_
 
@@ -172,16 +183,18 @@ Todos los miembros del equipo son responsables de la calidad. De forma operativa
 
 ## 11. Herramientas y versiones
 
-| Herramienta                          | Versión / referencia | Uso                                                |
-| ------------------------------------ | -------------------- | -------------------------------------------------- |
-| JUnit                                | 4.13.2               | Framework de pruebas unitarias e instrumentadas    |
-| kotlinx-coroutines-test              | 1.8.1                | Control de dispatchers y tiempo virtual en pruebas |
-| androidx.test.ext:junit              | 1.3.0                | Runner para pruebas instrumentadas                 |
-| androidx.test.espresso:espresso-core | 3.7.0                | Interacciones a nivel de sistema Android           |
-| androidx.compose.ui:ui-test-junit4   | BOM 2024.06.00       | Interacciones sobre árbol semántico de Compose     |
-| androidx.compose.ui:ui-test-manifest | BOM 2024.06.00       | Soporte de test rules en debug                     |
-| Android Studio                       | Koala+               | IDE de ejecución local                             |
-| Postman / curl                       | —                    | Validación manual de la API REST del curso         |
+| Herramienta                          | Versión / referencia | Uso                                                                 |
+| ------------------------------------ | -------------------- | ------------------------------------------------------------------- |
+| JUnit                                | 4.13.2               | Framework de pruebas unitarias e instrumentadas                     |
+| kotlinx-coroutines-test              | 1.8.1                | Control de dispatchers y tiempo virtual en pruebas                  |
+| okhttp3 mockwebserver                | 4.12.0               | Servidor HTTP en memoria para pruebas del Service Adapter           |
+| org.json:json                        | 20240303             | Implementación real de `org.json` para tests JVM (las stubs fallan) |
+| androidx.test.ext:junit              | 1.3.0                | Runner para pruebas instrumentadas                                  |
+| androidx.test.espresso:espresso-core | 3.7.0                | Interacciones a nivel de sistema Android                            |
+| androidx.compose.ui:ui-test-junit4   | BOM 2024.06.00       | Interacciones sobre árbol semántico de Compose                      |
+| androidx.compose.ui:ui-test-manifest | BOM 2024.06.00       | Soporte de test rules en debug                                      |
+| Android Studio                       | Koala+               | IDE de ejecución local                                              |
+| Postman / curl                       | —                    | Validación manual de la API REST del curso                          |
 
 ## 12. Ejecución
 
@@ -217,6 +230,7 @@ Al cierre de cada iteración se adjunta un resumen de los resultados (número de
 
 ## 13. Historial de cambios
 
-| Fecha    | Iteración | Cambio                         |
-| -------- | --------- | ------------------------------ |
-| Sprint 1 | 1         | Versión inicial del documento. |
+| Fecha    | Iteración | Cambio                                                                                                                                                                                                                                                                                                                                                                                       |
+| -------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sprint 1 | 1         | Versión inicial del documento.                                                                                                                                                                                                                                                                                                                                                               |
+| Sprint 1 | 1         | Cierre Sprint 1: cobertura ampliada a HU02, capa de Service Adapter (`HomeService`/`HttpHomeService`) probada con `MockWebServer`, `RemoteHomeRepository` aislado con fake del service, `AlbumMapper` con 11 casos límite, totalizando 61 tests automatizados (10 E2E + 51 JVM) en verde. Adición de `org.json:json` real como dependencia de tests para evitar fallos por stubs de Android. |

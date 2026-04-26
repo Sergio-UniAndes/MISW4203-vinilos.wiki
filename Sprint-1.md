@@ -14,10 +14,10 @@ Implementar la navegación base de la app y las pantallas de consulta del catál
 
 ## Historias de usuario
 
-| Id   | Nombre                        | Puntos | Responsable  |
-| ---- | ----------------------------- | ------ | ------------ |
-| HU01 | Consultar catálogo de álbumes | 2      | Ítalo Cufiño |
-| HU02 | Consultar detalle de un álbum | 3      | \_           |
+| Id   | Nombre                        | Puntos |
+| ---- | ----------------------------- | ------ |
+| HU01 | Consultar catálogo de álbumes | 2      |
+| HU02 | Consultar detalle de un álbum | 3      |
 
 ---
 
@@ -31,17 +31,20 @@ Implementar la navegación base de la app y las pantallas de consulta del catál
 
 - `app` — entry point, DI manual, `NavHost`.
 - `feature-auth` — selección de rol (andamiaje para HUs futuras).
-- `feature-home` — HU01 con capas `ui`/`domain`/`data`.
+- `feature-home` — HU01 (catálogo) y HU02 (detalle de álbum) con capas `ui`/`domain`/`data`.
 - `core` — `navigation`, `ui`, `utils` (sesión + permisos).
-- Microservicio HTTP externo, consumido desde `feature-home.data`.
+- Microservicio HTTP externo, consumido desde `feature-home.data.remote` vía `GET /albums` y `GET /albums/{id}`.
 
 #### Decisiones relevantes
 
 - **Modularización por feature**: cada HU aísla su propio Gradle module.
 - **MVVM + UDF**: ViewModel expone `StateFlow<UiState>` y `SharedFlow<UiEffect>`.
 - **Clean Architecture por feature** (`ui → domain ← data`): la interfaz del repositorio vive en `domain`, la implementación en `data`.
+- **Service Adapter** dentro de `data`: la capa se subdivide en
+  - `data/repository` — `RemoteHomeRepository` (orquestación + mapeo DTO→dominio) y `AlbumMapper`.
+  - `data/remote` — `HomeService` `«interface»` y `HttpHomeService` `«impl»`. Aísla el transporte y el parseo del repositorio; permite cambiar a Retrofit/Ktor sin tocar el repo y testear el repositorio con un fake del service.
 - **DTO + Mapper** en `data`: aísla cambios de backend.
-- **Red sin librerías externas**: `HttpURLConnection` + `org.json`, aislado tras la interfaz del repositorio.
+- **Red sin librerías externas**: `HttpURLConnection` + `org.json`, encapsulado en `HttpHomeService`.
 - **DI manual** (`AppContainer`): sin Hilt/Koin; migrar es mecánico cuando crezca.
 - **Sesión y permisos en `core:utils`**: `SessionRepository` in-memory (no persiste) + `PermissionsPolicy` consumido por la UI vía banderas — nunca hardcodear permisos.
 - **Navegación desacoplada**: `core:navigation.AppRoute` con constantes; el grafo se arma en `app`.
@@ -53,27 +56,29 @@ Implementar la navegación base de la app y las pantallas de consulta del catál
 #### Componentes
 
 - `MainActivity + NavHost` (Activity)
-- `AuthScreen`, `HomeScreen` (Views Composable)
-- `AuthViewModel`, `HomeViewModel`
-- `SessionRepository`, `HomeRepository`, `PermissionsPolicy`
-- `RemoteHomeRepository` (Service Adapter HTTP)
+- `AuthScreen`, `HomeScreen` (HU01), `AlbumDetailScreen` (HU02) — Views Composable
+- `AuthViewModel`, `HomeViewModel`, `AlbumDetailViewModel`
+- `SessionRepository`, `HomeRepository` `«interface»`, `PermissionsPolicy`
+- `RemoteHomeRepository` — implementación de `HomeRepository`; orquesta Flow + `AlbumMapper` (DTO→dominio)
+- `HomeService` `«Service Adapter interface»` — contrato de transporte; implementado por `HttpHomeService` (`HttpURLConnection` + `org.json`)
 - `Albums Microservice` (REST externo)
 
-Las aristas llevan la interfaz/método que atraviesan (p. ej. `observeItems()`, `HTTP GET /albums`).
+Las aristas llevan la operación que atraviesan (p. ej. `observeItems()`, `observeItem(id)`, `getAlbums()`, `HTTP GET /albums/{id}`).
 
 #### Decisiones relevantes
 
-- **Una `MainActivity` + `NavHost`, sin Fragments**: cada ruta es un Composable.
+- **Una `MainActivity` + `NavHost`, sin Fragments**: cada ruta es un Composable; HU02 añade la ruta `albums/{id}`.
 - **View ↔ ViewModel por Flow**: `uiState` (StateFlow) + `effects` (SharedFlow), separados para evitar reenvíos tras recomposición.
 - **Repository: interfaz en `domain`, implementación en `data`**: permite fakes para tests y migrar transporte sin tocar `ui`.
-- **Service Adapter explícito** (`RemoteHomeRepository`): implementa el contrato y adapta HTTP+JSON al dominio; usa `HttpURLConnection` + `AlbumMapper`.
+- **Service Adapter explícito y aislado** (`HomeService` / `HttpHomeService`): el repositorio NO conoce HTTP; delega `getAlbums()` / `getAlbum(id)` al adapter. Cambiar a Retrofit/Ktor solo toca `HttpHomeService`; el repositorio se testea con un fake del service.
 - **`SessionRepository` como única fuente de verdad**: `AuthViewModel` y `HomeViewModel` hablan con el mismo componente (evita estado duplicado).
 - **`PermissionsPolicy` desacoplada**: autorización separada del almacenamiento de sesión; prepara HU07–HU09.
 - **`AppContainer` es composition root**: no participa en tiempo de ejecución, se omite del diagrama para no saturar.
 
 #### Flujos
 
-- **HU01**: `HomeScreen` ← `HomeViewModel` → `HomeRepository` → `RemoteHomeRepository` → `GET /albums` → mapea a `HomeItem`.
+- **HU01 (catálogo)**: `HomeScreen` ← `HomeViewModel` → `HomeRepository.observeItems()` → `RemoteHomeRepository` → `HomeService.getAlbums()` → `HTTP GET /albums` → `AlbumMapper` produce `List<HomeItem>`.
+- **HU02 (detalle)**: `AlbumDetailScreen` ← `AlbumDetailViewModel` → `HomeRepository.observeItem(id)` → `RemoteHomeRepository` → `HomeService.getAlbum(id)` → `HTTP GET /albums/{id}` → `AlbumMapper` produce `HomeItem?`.
 - **Selección de rol**: `AuthScreen` → `AuthViewModel.onRoleSelectedAndContinue()` → `SessionRepository.saveRole()` → consulta `PermissionsPolicy` → emite `NavigateHome`.
 
 ### Diagramas de Clases
@@ -94,25 +99,36 @@ Las aristas llevan la interfaz/método que atraviesan (p. ej. `observeItems()`, 
 - **`UserRole` compartido**: `AuthUiState` agrega directamente el enum del dominio — un solo vocabulario entre capas.
 - **Contrato completo de `SessionRepository`**: se muestran sus 3 operaciones aunque auth solo use `saveRole()`, para dejar clara la responsabilidad compartida con `feature-home`.
 
-#### HU01 Feature Feature Home
+#### Feature Home (HU01 + HU02)
 
 ![](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/class_diagram_feature_home.png)
 
 <u>Clases</u>
 
-- **ui** (naranja): `HomeViewModel`, `HomeUiState`, `HomeUiEffect`, `HomeFilter`, `HomeTab`.
-- **domain** (naranja): `HomeRepository` `«interface»`, `HomeItem`, `ObserveHomeItemsUseCase`.
-- **data** (naranja): `RemoteHomeRepository`, `AlbumDto`.
+- **ui** (naranja):
+  - HU01: `HomeViewModel`, `HomeUiState`, `HomeUiEffect`, `HomeFilter`, `HomeTab`.
+  - HU02: `AlbumDetailViewModel`, `AlbumDetailUiState`.
+- **domain** (naranja):
+  - `HomeRepository` `«interface»` con `observeItems()` y `observeItem(id)`.
+  - `HomeItem` (raíz) y agregados `AlbumTrack`, `AlbumPerformer`, `AlbumComment` — necesarios para HU02.
+  - `ObserveHomeItemsUseCase` (HU01) y `ObserveAlbumDetailUseCase` (HU02).
+- **data** (naranja):
+  - `RemoteHomeRepository` — implementación de `HomeRepository`. Orquesta el `Flow`, aplica `flowOn(Dispatchers.IO)` y delega red al `HomeService`.
+  - `HomeService` `«Service Adapter» «interface»` — contrato de transporte (`getAlbums()`, `getAlbum(id)`).
+  - `HttpHomeService` — implementación basada en `HttpURLConnection` + `org.json`; produce `AlbumDto`.
+  - `AlbumDto` (con campos `tracks`, `performers`, `comments` que referencian sub-DTOs no dibujados como cajas separadas para mantener legibilidad).
 - **core:utils** (contexto): `ObserveSessionUseCase`, `ClearSessionUseCase`, `UserSession`, `RolePermissions`.
 
 <u>Decisiones relevantes</u>
 
-- **Clean Architecture**: `RemoteHomeRepository ..|> HomeRepository`; `ui` solo habla con use cases. Permite fake/caché/Retrofit sin tocar `ui` ni `domain`.
-- **DTO ↔ dominio separados**: `AlbumDto` (campos nullables, espejo del JSON) vs `HomeItem` (listo para UI). Cambios de backend solo afectan al mapper.
-- **Estado reconstruible**: `HomeUiState` guarda crudo + derivados (`filteredItems`, `featuredItem`, `permissions`) como `get()` — sin estado duplicado, seguro ante recomposición.
+- **Clean Architecture**: `RemoteHomeRepository ..|> HomeRepository`; `ui` solo habla con use cases. La interfaz vive en `domain`, las implementaciones en `data`.
+- **Service Adapter aislado**: `RemoteHomeRepository` ya no conoce HTTP; delega en `HomeService`. `HttpHomeService` `..|>` `HomeService` y encapsula `HttpURLConnection` + parseo JSON.
+- **DTO ↔ dominio separados**: `AlbumDto` (campos nullables, espejo del JSON) vs `HomeItem` y agregados (listos para UI). Cambios de backend solo afectan al mapper.
+- **Agregaciones HU02**: `HomeItem ◇── AlbumTrack/AlbumPerformer/AlbumComment` (0..\*); `AlbumDetailUiState ◇── HomeItem` (0..1, nullable mientras carga).
+- **Estado reconstruible**: `HomeUiState` guarda crudo + derivados (`filteredItems`, `featuredItem`, `permissions`) como `get()` — sin estado duplicado, seguro ante recomposición. `AlbumDetailUiState` mantiene solo `isLoading + album`.
 - **Enums tipados**: `HomeFilter` y `HomeTab` llevan `label: String` para centralizar etiquetas de UI.
 - **Sesión vía use cases**: `HomeViewModel` inyecta `ObserveSessionUseCase` / `ClearSessionUseCase`, no `SessionRepository`. La UI consume `permissions.canCreate/canEdit/canDelete`, preparado para HU07–HU09.
-- **Agregaciones dibujadas solo con multiplicidad ≠ 1**: `HomeUiState ◇── UserSession` (0..1) y `◇── HomeItem` (0..n). El resto queda implícito en los atributos.
+- **Agregaciones dibujadas solo con multiplicidad ≠ 1**: el resto queda implícito en los atributos.
 
 ---
 
@@ -126,22 +142,90 @@ Las aristas llevan la interfaz/método que atraviesan (p. ej. `observeItems()`, 
 
 ### Inventario de pruebas
 
-El inventario incluye pruebas unitarias (JVM) sobre `ViewModel` y casos de uso, y pruebas E2E instrumentadas sobre el flujo completo de la aplicación (combinación de Espresso + Compose UI Test, ejecutadas sobre emulador/dispositivo Android).
+El inventario incluye pruebas E2E instrumentadas (Espresso + Compose UI Test, ejecutadas sobre emulador/dispositivo Android) y pruebas unitarias JVM sobre `ViewModel`, casos de uso, repositorios, mappers y servicios.
 
-| Id   | Historia            | Tipo         | Ubicación                                                                                         | Descripción                                                                                                                                         | Estado      |
-| ---- | ------------------- | ------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| TC01 | HU01                | E2E          | `app/src/androidTest/.../AuthHomeFlowTest#authScreen_displaysMainOptions`                         | Al abrir la app se muestra la pantalla de selección de rol con las opciones _Visitor_, _Collector_ y el botón _Get Started_.                        | ✅ Pasa     |
-| TC02 | HU01                | E2E          | `app/src/androidTest/.../AuthHomeFlowTest#selectingVisitor_navigatesToHome`                       | Al seleccionar el rol _Visitor_ y continuar, la app navega a la pantalla principal _Vinilos_ con el catálogo de álbumes visible.                    | ✅ Pasa     |
-| TC03 | HU01                | E2E          | `app/src/androidTest/.../AuthHomeFlowTest#homeBackButton_returnsToAuth`                           | Desde la pantalla de catálogo, al pulsar el botón de retroceso (_Back_), la app regresa a la selección de rol.                                      | ✅ Pasa     |
-| TC04 | HU01                | Unitaria JVM | `feature-home/src/test/.../HomeViewModelTest#initialState_usesSessionAndItems`                    | El estado inicial del `HomeViewModel` carga sesión + ítems, con filtro _Recently Added_ y _featured item_ del año más reciente.                     | ✅ Pasa     |
-| TC05 | HU01                | Unitaria JVM | `feature-home/src/test/.../HomeViewModelTest#onFilterSelected_appliesGenreFilter`                 | Al seleccionar un filtro de género (_Rock_), el estado expone solo los álbumes de ese género, ordenados por año descendente.                        | ✅ Pasa     |
-| TC06 | HU01                | Unitaria JVM | `feature-home/src/test/.../HomeViewModelTest#onTabSelected_updatesSelectedTab`                    | Al cambiar la pestaña inferior (_Albums_ → _Artists_), el estado refleja la pestaña seleccionada.                                                   | ✅ Pasa     |
-| TC07 | HU01                | Unitaria JVM | `feature-home/src/test/.../HomeViewModelTest#onChangeProfile_clearsSessionAndEmitsNavigateAuth`   | Al salir del perfil desde la pantalla principal, la sesión se limpia y se emite el efecto `NavigateAuth`.                                           | ✅ Pasa     |
-| TC08 | HU01 (precondición) | Unitaria JVM | `feature-auth/src/test/.../AuthViewModelTest#onGetStarted_withRole_savesRoleAndEmitsNavigateHome` | Al confirmar un rol desde la pantalla de autenticación, se persiste en la sesión y se emite `NavigateHome` (precondición para acceder al catálogo). | ✅ Pasa     |
-| TC09 | HU02                | E2E          | _(pendiente)_                                                                                     | Desde el listado de álbumes, al tocar un álbum la app navega a la pantalla de detalle correspondiente.                                              | ⏳ Planeado |
-| TC10 | HU02                | E2E          | _(pendiente)_                                                                                     | La pantalla de detalle muestra nombre, portada, género, año de lanzamiento, descripción y sello discográfico del álbum seleccionado.                | ⏳ Planeado |
-| TC11 | HU02                | E2E          | _(pendiente)_                                                                                     | Desde la pantalla de detalle, el botón de retroceso regresa al listado de álbumes manteniendo el estado (filtro seleccionado).                      | ⏳ Planeado |
-| TC12 | HU02                | Unitaria JVM | _(pendiente)_                                                                                     | `AlbumDetailViewModel` expone el estado del álbum consultado a partir del id recibido por navegación.                                               | ⏳ Planeado |
+**Resumen al cierre del Sprint 1:** 10 E2E + 51 unitarias = **61 casos automatizados**, todos en verde.
+
+#### Pruebas E2E instrumentadas (`:app/src/androidTest`)
+
+| Id   | Historia            | Test                                                                                          | Descripción                                                                                               | Estado  |
+| ---- | ------------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------- |
+| TC01 | HU01                | `AuthHomeFlowTest#authScreen_displaysMainOptions`                                             | Al abrir la app se muestra la pantalla de selección de rol con _Visitor_, _Collector_ y _Get Started_.    | ✅ Pasa |
+| TC02 | HU01                | `AuthHomeFlowTest#selectingVisitor_navigatesToHome`                                           | Al seleccionar _Visitor_ y continuar, la app navega a la pantalla de catálogo _Vinilos_.                  | ✅ Pasa |
+| TC03 | HU01                | `AuthHomeFlowTest#homeBackButton_returnsToAuth`                                               | Desde el catálogo, al pulsar el botón de retroceso la app regresa a la selección de rol.                  | ✅ Pasa |
+| TC04 | HU01 (precondición) | `AuthHomeFlowEspressoTest#bootstrap_landsOnAuthScreen`                                        | El arranque (Bootstrap) sin sesión activa aterriza en la pantalla de autenticación.                       | ✅ Pasa |
+| TC05 | HU01                | `AuthHomeFlowEspressoTest#visitorRole_navigatesToHome_andShowsVisitorCopy`                    | Tras escoger _Visitor_, el catálogo muestra el saludo y opciones propias del rol visitante.               | ✅ Pasa |
+| TC06 | HU01                | `AuthHomeFlowEspressoTest#collectorRole_navigatesToHome_andShowsCollectorCopy`                | Tras escoger _Collector_, el catálogo muestra el saludo y acciones propias del rol coleccionista.         | ✅ Pasa |
+| TC07 | HU01 (permisos)     | `CollectorPermissionsEspressoTest#collectorRole_revealsEditAndDeletePills_onAlbumTiles`       | Como _Collector_, las tarjetas de álbum revelan las píldoras _Edit_ y _Delete_.                           | ✅ Pasa |
+| TC08 | HU01 (permisos)     | `CollectorPermissionsEspressoTest#visitorRole_doesNotRenderEditOrDeletePills`                 | Como _Visitor_, las tarjetas no muestran acciones de edición/eliminación.                                 | ✅ Pasa |
+| TC09 | HU02 (precondición) | `AlbumDetailNavigationEspressoTest#home_rendersTopBar_evenWhenCatalogIsEmpty`                 | El `HomeScreen` siempre renderiza la `TopBar` aunque el catálogo venga vacío del backend.                 | ✅ Pasa |
+| TC10 | HU02                | `AlbumDetailNavigationEspressoTest#visitor_canOpenFeaturedAlbumDetail_andReturnViaSystemBack` | Como _Visitor_, abre el álbum destacado y regresa al catálogo con el botón de sistema preservando estado. | ✅ Pasa |
+
+#### Pruebas unitarias JVM — UI / ViewModels
+
+| Id   | Historia            | Test                                                                                      | Estado  |
+| ---- | ------------------- | ----------------------------------------------------------------------------------------- | ------- |
+| TC11 | HU01                | `feature-home`/`HomeViewModelTest#initialState_usesSessionAndItems`                       | ✅ Pasa |
+| TC12 | HU01                | `feature-home`/`HomeViewModelTest#onFilterSelected_appliesGenreFilter`                    | ✅ Pasa |
+| TC13 | HU01                | `feature-home`/`HomeViewModelTest#onTabSelected_updatesSelectedTab`                       | ✅ Pasa |
+| TC14 | HU01                | `feature-home`/`HomeViewModelTest#onChangeProfile_clearsSessionAndEmitsNavigateAuth`      | ✅ Pasa |
+| TC15 | HU01                | `feature-home`/`HomeViewModelTest#onSearchClick_emitsMessageEffect`                       | ✅ Pasa |
+| TC16 | HU02                | `feature-home`/`AlbumDetailViewModelTest#initialState_isLoadingWithNoAlbum`               | ✅ Pasa |
+| TC17 | HU02                | `feature-home`/`AlbumDetailViewModelTest#whenAlbumEmits_stateExposesAlbumAndStopsLoading` | ✅ Pasa |
+| TC18 | HU02                | `feature-home`/`AlbumDetailViewModelTest#whenAlbumIsMissing_stateExposesNullAlbum`        | ✅ Pasa |
+| TC19 | HU01 (precondición) | `feature-auth`/`AuthViewModelTest#onRoleSelected_updatesState`                            | ✅ Pasa |
+| TC20 | HU01 (precondición) | `feature-auth`/`AuthViewModelTest#onGetStarted_withoutRole_doesNothing`                   | ✅ Pasa |
+| TC21 | HU01 (precondición) | `feature-auth`/`AuthViewModelTest#onGetStarted_withRole_savesRoleAndEmitsNavigateHome`    | ✅ Pasa |
+| TC22 | HU01 (precondición) | `feature-auth`/`AuthViewModelTest#onGetStarted_whileSubmitting_ignoresSecondRequest`      | ✅ Pasa |
+| TC23 | Bootstrap           | `app`/`BootstrapViewModelTest#initialState_isNotReady_andHasNoTarget`                     | ✅ Pasa |
+| TC24 | Bootstrap           | `app`/`BootstrapViewModelTest#whenSessionIsNull_targetIsAuth`                             | ✅ Pasa |
+| TC25 | Bootstrap           | `app`/`BootstrapViewModelTest#whenSessionExists_targetIsHome`                             | ✅ Pasa |
+| TC26 | Bootstrap           | `app`/`BootstrapViewModelTest#targetRoute_updatesWhenSessionChanges`                      | ✅ Pasa |
+
+#### Pruebas unitarias JVM — capa de datos `feature-home` (Service Adapter + Mapper)
+
+| Id   | Historia    | Test                                                                                            | Estado  |
+| ---- | ----------- | ----------------------------------------------------------------------------------------------- | ------- |
+| TC27 | HU01 + HU02 | `RemoteHomeRepositoryTest#observeItems_mapsDtosFromService` (fake `HomeService`)                | ✅ Pasa |
+| TC28 | HU01 + HU02 | `RemoteHomeRepositoryTest#observeItems_returnsEmpty_whenServiceReturnsEmpty`                    | ✅ Pasa |
+| TC29 | HU02        | `RemoteHomeRepositoryTest#observeItem_mapsDtoFromService`                                       | ✅ Pasa |
+| TC30 | HU02        | `RemoteHomeRepositoryTest#observeItem_returnsNull_whenServiceReturnsNull`                       | ✅ Pasa |
+| TC31 | HU01        | `HttpHomeServiceTest#getAlbums_returnsParsedDtos_onSuccess` (MockWebServer)                     | ✅ Pasa |
+| TC32 | HU01        | `HttpHomeServiceTest#getAlbums_returnsEmpty_on500`                                              | ✅ Pasa |
+| TC33 | HU01        | `HttpHomeServiceTest#getAlbums_returnsEmpty_on404`                                              | ✅ Pasa |
+| TC34 | HU01        | `HttpHomeServiceTest#getAlbums_returnsEmpty_onMalformedJson`                                    | ✅ Pasa |
+| TC35 | HU01        | `HttpHomeServiceTest#getAlbums_returnsEmpty_onEmptyArray`                                       | ✅ Pasa |
+| TC36 | HU01        | `HttpHomeServiceTest#getAlbums_skipsNonObjectArrayEntries`                                      | ✅ Pasa |
+| TC37 | HU02        | `HttpHomeServiceTest#getAlbum_returnsParsedDto_onSuccess`                                       | ✅ Pasa |
+| TC38 | HU02        | `HttpHomeServiceTest#getAlbum_returnsNull_on404`                                                | ✅ Pasa |
+| TC39 | HU02        | `HttpHomeServiceTest#getAlbum_returnsNull_onMalformedJson`                                      | ✅ Pasa |
+| TC40 | HU02        | `HttpHomeServiceTest#getAlbum_handlesAlternateIdField` (campo `new_id_a` del backend del curso) | ✅ Pasa |
+| TC41 | HU01 + HU02 | `AlbumMapperTest#mapsCompleteDto_toHomeItem`                                                    | ✅ Pasa |
+| TC42 | HU01        | `AlbumMapperTest#missingId_fallsBackToIndexedPlaceholder`                                       | ✅ Pasa |
+| TC43 | HU01        | `AlbumMapperTest#nullName_fallsBackToTitle_thenToUntitled`                                      | ✅ Pasa |
+| TC44 | HU01        | `AlbumMapperTest#artistResolution_fallsThroughPerformerThenLabel_thenUnknown`                   | ✅ Pasa |
+| TC45 | HU01        | `AlbumMapperTest#blankGenre_becomesUnknown`                                                     | ✅ Pasa |
+| TC46 | HU01        | `AlbumMapperTest#yearIsExtractedFromReleaseDate_andFallsBackToZero`                             | ✅ Pasa |
+| TC47 | HU02        | `AlbumMapperTest#blankTrackName_isDropped_andMissingDurationGetsPlaceholder`                    | ✅ Pasa |
+| TC48 | HU02        | `AlbumMapperTest#blankPerformerName_isDropped`                                                  | ✅ Pasa |
+| TC49 | HU02        | `AlbumMapperTest#blankCommentDescription_isDropped_andRatingIsClamped`                          | ✅ Pasa |
+| TC50 | HU01        | `AlbumMapperTest#emptyDto_producesEmptyCollectionsAndNullableFields`                            | ✅ Pasa |
+| TC51 | HU01        | `AlbumMapperTest#cover_fallsBackToImage_whenCoverIsMissing`                                     | ✅ Pasa |
+
+#### Pruebas unitarias JVM — `core:utils`
+
+| Id   | Cobertura | Test                                                                         | Estado  |
+| ---- | --------- | ---------------------------------------------------------------------------- | ------- |
+| TC52 | Permisos  | `DefaultPermissionsPolicyTest#visitor_hasReadOnlyPermissions`                | ✅ Pasa |
+| TC53 | Permisos  | `DefaultPermissionsPolicyTest#collector_hasFullPermissions`                  | ✅ Pasa |
+| TC54 | Permisos  | `DefaultPermissionsPolicyTest#permissionsFor_isStable_acrossInvocations`     | ✅ Pasa |
+| TC55 | Sesión    | `InMemorySessionRepositoryTest#observeSession_initiallyNull`                 | ✅ Pasa |
+| TC56 | Sesión    | `InMemorySessionRepositoryTest#saveRole_storesSessionWithPolicyPermissions`  | ✅ Pasa |
+| TC57 | Sesión    | `InMemorySessionRepositoryTest#saveRole_overwritesPreviousSession`           | ✅ Pasa |
+| TC58 | Sesión    | `InMemorySessionRepositoryTest#clearSession_removesActiveSession`            | ✅ Pasa |
+| TC59 | Sesión    | `InMemorySessionRepositoryTest#saveSessionUseCase_delegatesToRepository`     | ✅ Pasa |
+| TC60 | Sesión    | `InMemorySessionRepositoryTest#observeSessionUseCase_emitsRepositoryUpdates` | ✅ Pasa |
+| TC61 | Sesión    | `InMemorySessionRepositoryTest#clearSessionUseCase_clearsRepository`         | ✅ Pasa |
 
 **Estados posibles:**
 
@@ -154,9 +238,24 @@ El inventario incluye pruebas unitarias (JVM) sobre `ViewModel` y casos de uso, 
 
 Los scripts de prueba automatizados están versionados en el repositorio:
 
-- **E2E instrumentadas** (`:app`): [`app/src/androidTest/kotlin/com/misw4203/vinilos/app/AuthHomeFlowTest.kt`](../blob/main/app/src/androidTest/kotlin/com/misw4203/vinilos/app/AuthHomeFlowTest.kt) — cubre TC01, TC02 y TC03.
-- **Unitarias de `feature-home`**: [`feature-home/src/test/kotlin/com/misw4203/vinilos/feature/home/ui/HomeViewModelTest.kt`](../blob/main/feature-home/src/test/kotlin/com/misw4203/vinilos/feature/home/ui/HomeViewModelTest.kt) — cubre TC04, TC05, TC06 y TC07.
-- **Unitarias de `feature-auth`**: [`feature-auth/src/test/kotlin/com/misw4203/vinilos/feature/auth/ui/AuthViewModelTest.kt`](../blob/main/feature-auth/src/test/kotlin/com/misw4203/vinilos/feature/auth/ui/AuthViewModelTest.kt) — cubre TC08.
+**E2E instrumentadas** (`:app/src/androidTest`):
+
+- [`AuthHomeFlowTest.kt`](../blob/main/app/src/androidTest/kotlin/com/misw4203/vinilos/app/AuthHomeFlowTest.kt) — TC01–TC03 (flujo auth → home).
+- [`AuthHomeFlowEspressoTest.kt`](../blob/main/app/src/androidTest/kotlin/com/misw4203/vinilos/app/AuthHomeFlowEspressoTest.kt) — TC04–TC06 (Bootstrap + variantes por rol).
+- [`CollectorPermissionsEspressoTest.kt`](../blob/main/app/src/androidTest/kotlin/com/misw4203/vinilos/app/CollectorPermissionsEspressoTest.kt) — TC07–TC08 (visibilidad por permisos).
+- [`AlbumDetailNavigationEspressoTest.kt`](../blob/main/app/src/androidTest/kotlin/com/misw4203/vinilos/app/AlbumDetailNavigationEspressoTest.kt) — TC09–TC10 (navegación HU02).
+
+**Unitarias JVM:**
+
+- `feature-home/src/test/kotlin/.../ui/HomeViewModelTest.kt` — TC11–TC15.
+- `feature-home/src/test/kotlin/.../ui/AlbumDetailViewModelTest.kt` — TC16–TC18 (HU02).
+- `feature-home/src/test/kotlin/.../data/repository/RemoteHomeRepositoryTest.kt` — TC27–TC30 (repo con fake `HomeService`).
+- `feature-home/src/test/kotlin/.../data/remote/HttpHomeServiceTest.kt` — TC31–TC40 (Service Adapter HTTP con `MockWebServer`).
+- `feature-home/src/test/kotlin/.../data/mapper/AlbumMapperTest.kt` — TC41–TC51 (mapeo DTO→dominio, casos límite).
+- `feature-auth/src/test/kotlin/.../ui/AuthViewModelTest.kt` — TC19–TC22.
+- `app/src/test/kotlin/.../BootstrapViewModelTest.kt` — TC23–TC26.
+- `core/utils/src/test/kotlin/.../permissions/DefaultPermissionsPolicyTest.kt` — TC52–TC54.
+- `core/utils/src/test/kotlin/.../repository/InMemorySessionRepositoryTest.kt` — TC55–TC61.
 
 **Ejecución local:**
 
@@ -174,9 +273,9 @@ Los reportes HTML generados quedan en `feature-*/build/reports/tests/` y `app/bu
 
 Los defectos detectados durante la ejecución de pruebas se reportan como _issues_ en el repositorio con la etiqueta `bug` y la HU afectada (`hu01`, `hu02`, …), siguiendo el procedimiento descrito en la [estrategia de pruebas](Estrategia-de-Pruebas#9-gestión-de-defectos).
 
-| Id  | Descripción                                    | HU  | Severidad | Estado | Issue |
-| --- | ---------------------------------------------- | --- | --------- | ------ | ----- |
-| —   | Sin defectos abiertos al corte de la semana 3. | —   | —         | —      | —     |
+| Id  | Descripción                                   | HU  | Severidad | Estado | Issue |
+| --- | --------------------------------------------- | --- | --------- | ------ | ----- |
+| —   | Sin defectos abiertos al cierre del Sprint 1. | —   | —         | —      | —     |
 
 ---
 
@@ -186,19 +285,9 @@ _Enlace al APK generado para este sprint._
 
 ---
 
-## Retrospectiva
+## Retrospectiva Inception
 
-**¿Qué salió bien?**
-
-_Completar al cierre del sprint._
-
-**¿Qué se puede mejorar?**
-
-_Completar al cierre del sprint._
-
-**Acciones para el próximo sprint:**
-
-_Completar al cierre del sprint._
+[Enlace Retrospectiva Inception](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQBquhJ3JMeqRaToEpHA3KvvAYI8H0KPZfnHXRjmYDyxg6E)
 
 ---
 
@@ -207,3 +296,4 @@ _Completar al cierre del sprint._
 | Semana   | Fecha      | Participantes | Enlace / Descripción                                                                                                                 |
 | -------- | ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Semana 3 | DD/MM/YYYY | Todos         | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDiDa0F6uvqRa0duvXLLvh7AXG7D4sGN00rofFc6OqU788) |
+| Semana 4 | DD/MM/YYYY | Todos         | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQD8Ux9jDLlAQqHqOs791xtzAaYM0Sn2q2cgoN55TPDiLVo) |
