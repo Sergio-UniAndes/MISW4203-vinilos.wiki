@@ -288,6 +288,42 @@ Los defectos detectados durante la ejecución de pruebas se reportan como _issue
 
 > APK firmado con la _debug keystore_ universal. Habilita "Instalar apps de fuentes desconocidas" en tu dispositivo Android antes de instalar.
 
+### Cómo ejecutarlo en un emulador (Android Studio)
+
+1. **Levanta el backend** en otra terminal (ver [README §3](https://github.com/Sergio-UniAndes/MISW4203-vinilos#3-levantar-el-backend-microservicio)) y comprueba que responde:
+
+   ```bash
+   curl http://localhost:3000/albums | head -c 200
+   ```
+
+2. **Crea/abre un emulador**: en Android Studio → **Tools → Device Manager** → si no tienes uno, **Create Device** → Pixel 8 + System Image **API 34** (Android 14). Pulsa el botón ▶️ junto al AVD para arrancarlo.
+
+3. **Verifica que `adb` lo ve**:
+
+   ```bash
+   adb devices
+   ```
+
+   Debe listar algo como `emulator-5554   device`.
+
+4. **Instala el APK** descargado del release:
+
+   ```bash
+   adb install -r ~/Downloads/vinilos-sprint1-debug.apk
+   ```
+
+   > Alternativa sin terminal: arrastra el archivo `.apk` directamente sobre la ventana del emulador y Android Studio lo instala.
+
+5. **Abre la app** desde el cajón de aplicaciones del emulador (icono **Vinilos**), o lánzala con:
+
+   ```bash
+   adb shell am start -n com.misw4203.vinilos/.app.MainActivity
+   ```
+
+6. Selecciona un rol (**Visitor** o **Collector**), pulsa **Get Started** y deberías ver el catálogo cargado desde el backend local.
+
+> Si el catálogo aparece vacío: confirma que el backend sigue arriba en `localhost:3000` y que el emulador tiene red (el icono de Wi-Fi en la barra de estado del emulador no debe estar tachado).
+
 ---
 
 ## Retrospectiva Inception
