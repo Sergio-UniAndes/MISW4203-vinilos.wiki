@@ -281,7 +281,12 @@ Los defectos detectados durante la ejecución de pruebas se reportan como _issue
 
 ## APK
 
-_Enlace al APK generado para este sprint._
+- **Descarga directa:** [vinilos-sprint1-debug.apk](https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/download/v1.0.0-sprint1/vinilos-sprint1-debug.apk)
+- **Página del release:** <https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/tag/v1.0.0-sprint1>
+- **versionName:** `1.0.0-sprint1`
+- **Backend esperado:** `http://10.0.2.2:3000/` (emulador). Para dispositivo físico hay que recompilar con la IP LAN.
+
+> APK firmado con la _debug keystore_ universal. Habilita "Instalar apps de fuentes desconocidas" en tu dispositivo Android antes de instalar.
 
 ---
 
