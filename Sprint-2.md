@@ -16,9 +16,9 @@ Implementar la consulta de artistas (listado y detalle) e incorporar la primera 
 
 | Id | Nombre | Puntos | Responsable |
 | --- | --- | --- | --- |
-| HU03 | Consultar listado de artistas | _ | _ |
-| HU04 | Consultar detalle de un artista | _ | _ |
-| HU07 | Crear un álbum | _ | _ |
+| HU03 | Consultar listado de artistas | 2 | Italo Cufiño |
+| HU04 | Consultar detalle de un artista | 3 | Juan Manuel Gutierrez |
+| HU07 | Crear un álbum | 5 | Nicolas Munar |
 
 ---
 
