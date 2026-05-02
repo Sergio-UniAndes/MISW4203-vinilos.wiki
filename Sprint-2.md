@@ -89,4 +89,4 @@ _Completar al cierre del sprint._
 
 | Fecha | Participantes | Enlace / Descripción |
 | --- | --- | --- |
-| DD/MM/YYYY | Todos | _ |
+| 01/05/2026 | Todos | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQAd8HgXdtLhRIyYy08X0YZmAbsuwPM1yB6EgdY1A831Mqc?e=A3v2OP) |
