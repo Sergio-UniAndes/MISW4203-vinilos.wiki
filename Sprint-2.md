@@ -185,6 +185,55 @@ Resultado para el usuario: **la pantalla nunca se queda en blanco esperando la r
 
 ---
 
+## Micro-optimizaciones (Android Lint)
+
+Se ejecutó **Android Lint** en dos frentes complementarios:
+
+1. **IDE Inspections** (Android Studio → _Analyze → Inspect Code_) sobre el código de producción. Reporte HTML versionado en [`inspection-results/index.html`](../inspection-results/index.html). Resumen previo: 791 warnings + 422 weak warnings; 28 corresponden estrictamente a Android Lint (1 Correctness + 27 Performance), el resto son estilo/docs (KDoc faltantes, formato, naming).
+2. **`./gradlew :app:lintDebug :feature-home:lintDebug`** (Android Lint integrado al build, evalúa contra `minSdk`/`targetSdk` y dependencias). Reporte previo: **18 errores + 14 warnings**.
+
+A continuación el detalle de lo corregido. Los hallazgos de bajo valor (KDoc, formato, naming, suggested upgrades de Compose BOM/AGP) se dejan fuera de scope del sprint para evitar churn y regresiones cross-cutting.
+
+### Performance & Correctness
+
+| Hallazgo (regla Lint)                                                                               | Cant. | Solución                                                                                                                                                                                                                                                                           |
+| --------------------------------------------------------------------------------------------------- | :---: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **NewApi** (`java.time.*` requiere API 26, `minSdk` = 24)                                           |  18   | Activar **core library desugaring** en `app` y `feature-home` (`isCoreLibraryDesugaringEnabled = true` + `coreLibraryDesugaring(libs.desugar.jdk.libs)`). Resuelve crashes potenciales en Android 7.0/7.1 (`AlbumDetailScreen`, `CreateAlbumScreen`, `CreateAlbumFormValidation`). |
+| **SyntheticAccessor** (extensiones `private` top-level usadas dentro de la clase del mismo archivo) |  24   | Extraer las 4 extensiones JSON comunes a un archivo único `data/remote/JsonExtensions.kt` con visibilidad `internal`. Elimina synthetic accessors generados por el compilador y la duplicación entre `HttpHomeService` y `HttpArtistsService`.                                     |
+| **LogConditional** (`Log.d` siempre evaluado)                                                       |   2   | Eliminar dos `Log.d` de depuración del flujo `createAlbum`. Los `Log.e` se conservan (eventos de error son legítimos en producción).                                                                                                                                               |
+| **UnusedResources** (`Theme.Vinilos`)                                                               |   1   | Eliminar el style del `themes.xml`. El Manifest ya usa `@android:style/Theme.Material.Light.NoActionBar` directamente.                                                                                                                                                             |
+| **ComposableLambdaParameterNaming** (`artistsContent` debería llamarse `content`)                   |   1   | Renombrar parámetro y actualizar el call site en `VinilosApp.kt`. Convención de Compose para trailing-lambda.                                                                                                                                                                      |
+
+### Build hygiene (calidad del módulo Gradle)
+
+| Hallazgo                                                         | Cant. | Solución                                                                                                                                                                                              |
+| ---------------------------------------------------------------- | :---: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **UseTomlInstead** (dependencias inline en lugar del catálogo)   |  11   | Mover todas las dependencias de test/runtime a `gradle/libs.versions.toml` (`junit-jvm`, `kotlinx-coroutines-test`, `robolectric`, `mockwebserver`, `org.json`, `androidx.test.*`, `material`, etc.). |
+| **GradleDependency** (`androidx.test:core 1.5.0` desactualizada) |   1   | Subir a `1.7.0`.                                                                                                                                                                                      |
+| **SimilarGradleDependency** (dos refs a `junit:junit` distintas) |   6   | Eliminar el alias `junit` 4.12 del catálogo; queda solo `junit-jvm` 4.13.2.                                                                                                                           |
+
+### Limpieza menor de código
+
+- **Imports no usados** en `HttpHomeService.kt` (`android.net.Uri`, `java.io.InputStream`) y `HomeViewModel.kt` (`kotlinx.coroutines.flow.update`).
+
+### Resultado
+
+| Métrica                                      |  Antes | Después |
+| -------------------------------------------- | -----: | ------: |
+| `./gradlew :feature-home:lintDebug` errores  | **18** |   **0** |
+| `./gradlew :feature-home:lintDebug` warnings |     14 |       1 |
+| `./gradlew :app:lintDebug` errores           |      0 |   **0** |
+| `./gradlew :app:lintDebug` warnings          |      — |      50 |
+
+Los 50 warnings restantes en `:app` son sugerencias `GradleDependency` / `AndroidGradlePluginVersion` (Compose BOM, AGP, Navigation tienen versiones más nuevas) + 1 `MissingApplicationIcon` + 1 `OldTargetApi`. Se mantienen versiones probadas para no inducir regresiones de Compose o navegación; el ícono se dejará para Sprint 3.
+
+### Verificación de no-regresión
+
+- **JVM**: `./gradlew test*UnitTest` — 90/90 verdes.
+- **E2E**: `./gradlew :app:connectedDebugAndroidTest` (Pixel_10_Pro AVD) — 14/14 verdes.
+
+---
+
 ## Estrategia de pruebas
 
 - [[Estrategia de Pruebas|Estrategia-de-Pruebas]]
