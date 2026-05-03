@@ -178,6 +178,50 @@ _Enlace al APK generado para este sprint._
 
 [Enlace Retrospectiva Sprint 1](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDN1-Fm8QRTSZ8q5_8Li99KAb9f2aj3W_RsL5zcq2KMEQY)
 
+### Burndown Chart
+
+**Periodo del sprint:** 13/04/2026 (lun) – 26/04/2026 (dom)
+**Duración:** 10 días hábiles
+**Capacidad comprometida:** 5 puntos (HU01 = 2, HU02 = 3)
+
+#### Datos diarios
+
+| Día hábil | Fecha     | Ideal | Real | Evento                             |
+| --------- | --------- | ----- | ---- | ---------------------------------- |
+| D1        | lun 13/04 | 5.0   | 5    | Inicio del sprint                  |
+| D2        | mar 14/04 | 4.5   | 5    | —                                  |
+| D3        | mié 15/04 | 4.0   | 5    | —                                  |
+| D4        | jue 16/04 | 3.5   | 5    | —                                  |
+| D5        | vie 17/04 | 3.0   | 5    | —                                  |
+| —         | sáb 18/04 | —     | 3    | **HU01 cerrada** (fin de semana)   |
+| D6        | lun 20/04 | 2.5   | 3    | —                                  |
+| D7        | mar 21/04 | 2.0   | 3    | —                                  |
+| D8        | mié 22/04 | 1.5   | 3    | —                                  |
+| D9        | jue 23/04 | 1.0   | 3    | —                                  |
+| D10       | vie 24/04 | 0.5   | 0    | **HU02 cerrada** — sprint en verde |
+| Cierre    | dom 26/04 | 0.0   | 0    | Fin del sprint                     |
+
+#### Gráfica
+
+```mermaid
+xychart-beta
+    title "Burndown Sprint 1 — Vinilos"
+    x-axis ["13/04", "14/04", "15/04", "16/04", "17/04", "20/04", "21/04", "22/04", "23/04", "24/04", "26/04"]
+    y-axis "Puntos restantes" 0 --> 5
+    line [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5, 0]
+    line [5, 5, 5, 5, 5, 3, 3, 3, 3, 0, 0]
+```
+
+> Línea descendente recta = quema **ideal** (0.5 pts por día hábil).
+> Línea escalonada = quema **real** (caída en sáb 18/04 al cerrar HU01 y en vie 24/04 al cerrar HU02).
+
+#### Análisis
+
+- **La línea real se mantuvo por encima de la ideal durante todo el sprint** — patrón clásico de "late finish": el trabajo se cerró concentrado en los últimos días en lugar de quemarse uniformemente.
+- **Sin scope creep**: la línea real nunca subió, lo que indica que no se añadieron puntos a mitad de sprint.
+- **Cierre justo en plazo**: HU02 quedó en verde el último día hábil (D10), sin colchón. Si HU02 se hubiese atrasado un día, se incumple el sprint.
+- **Lección para Sprint 2**: con 10 puntos comprometidos (HU03 + HU04 + HU07) y la misma duración, conviene quemar al menos una HU pequeña (HU03 o HU04) en la primera semana para no replicar el patrón concentrado al final.
+
 ---
 
 ## Evidencia de reuniones
