@@ -133,6 +133,58 @@ Las aristas llevan la operación que atraviesan (p. ej. `observeItems()`, `obser
 
 ---
 
+## Buenas prácticas de desempeño y prevención de ANR
+
+Como parte de los entregables de este sprint, se evidencia el uso de **hilos / co-rutinas**, **caching en memoria** y **almacenamiento local** en el catálogo de álbumes (HU01) y en el listado de artistas (HU03). Se aplican las tres prácticas en conjunto sobre `RemoteHomeRepository` y `RemoteArtistsRepository` con el mismo patrón.
+
+### 1. Hilos / co-rutinas (prevención de ANR)
+
+Toda operación que toque red, disco o parseo se ejecuta fuera del main thread:
+
+- **Repositorios** declaran sus `Flow` con `.flowOn(Dispatchers.IO)` y las operaciones `suspend` de escritura usan `withContext(Dispatchers.IO)`. El `CoroutineDispatcher` es inyectable para hacerlos testeables.
+- **Services HTTP** (`HttpHomeService`, `HttpArtistsService`) exponen funciones `suspend` y nunca abren conexiones desde el main thread.
+- **ViewModels** consumen los flujos con `viewModelScope` + `stateIn(SharingStarted.WhileSubscribed(5_000))`, lo que mantiene la suscripción mientras la UI esté visible y la libera 5 s después de que se desuscribe — evita trabajo en background innecesario y cancela coroutines al limpiar el `ViewModel`.
+
+### 2. Caching en memoria
+
+Cada repositorio mantiene un `MutableStateFlow<List<…>?>` con la última lista emitida. En cada nueva suscripción a `observeItems()` / `observeArtists()`:
+
+1. Si el cache de memoria tiene contenido, se emite **sin tocar disco ni red** (renderizado instantáneo).
+2. Aun así se dispara una refresco a red en background; si la respuesta cambió respecto al cache, se emite de nuevo.
+
+Esto reduce parpadeos al volver al Home tras navegar al detalle y elimina llamadas redundantes durante recomposiciones o cambios de configuración.
+
+### 3. Almacenamiento local con Room
+
+Persistencia entre ejecuciones para que la app abra con datos aunque no haya red.
+
+- **Esquema**: dos entidades — `AlbumEntity` y `ArtistEntity` — en `VinilosDatabase` (Room 2.6.1, KSP). Cada fila lleva `cachedAtMillis` para aplicar TTL.
+- **DAOs** `AlbumDao` / `ArtistDao` exponen `getAll`, `insertAll(REPLACE)` y `replaceAll` (`@Transaction`).
+- **Abstracción** `AlbumsLocalCache` / `ArtistsLocalCache`: el repositorio depende de la interfaz, no de Room. La implementación `RoomAlbumsLocalCache` aplica un **TTL de 5 minutos** (configurable) y descarta filas vencidas. Se inyecta `NoopAlbumsLocalCache` por defecto en pruebas para no necesitar Robolectric en cada test.
+- **DI manual**: `AppContainer(context)` recibe el `applicationContext` desde `MainActivity` y lo pasa a los `provide…Repository(context = …)`. La instancia de la base de datos se construye una sola vez vía `VinilosDatabase.get(context)` (singleton thread-safe con `@Volatile` + `synchronized`).
+
+### Flujo combinado (memoria → Room → red)
+
+```
+observeItems()
+  ├─ memory cache  → emite si hay (sin I/O)
+  ├─ Room          → emite si no hay en memoria y el snapshot está fresco (TTL ≤ 5 min)
+  └─ HTTP          → emite si la red trae datos distintos a lo emitido; persiste en Room
+```
+
+Resultado para el usuario: **la pantalla nunca se queda en blanco esperando la red** si ya consultó antes el catálogo o los artistas, y los datos siguen actualizándose en background sin bloquear la UI.
+
+### Cobertura de pruebas para estas mejoras
+
+| Test                                      | Tipo              | Casos | Qué valida                                                           |
+| ----------------------------------------- | ----------------- | ----- | -------------------------------------------------------------------- |
+| `RoomAlbumsLocalCacheTest`                | JVM (Robolectric) | 6     | Read/write, replace atómico, expiración por TTL, filas sin id.       |
+| `RoomArtistsLocalCacheTest`               | JVM (Robolectric) | 5     | Idem para artistas.                                                  |
+| `RemoteHomeRepositoryTest` (extendido)    | JVM               | 7     | Memoria emite primero; red sobreescribe Room; sin emisión duplicada. |
+| `RemoteArtistsRepositoryTest` (extendido) | JVM               | 5     | Idem para artistas.                                                  |
+
+---
+
 ## Estrategia de pruebas
 
 - [[Estrategia de Pruebas|Estrategia-de-Pruebas]]
@@ -229,4 +281,4 @@ xychart-beta
 | Semana   | Fecha      | Participantes | Enlace / Descripción                                                                                                                 |
 | -------- | ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Semana 5 | 01/05/2026 | Todos         | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQAd8HgXdtLhRIyYy08X0YZmAbsuwPM1yB6EgdY1A831Mqc) |
-| Semana 6 | DD/MM/YYYY | Todos         | [Video]()                                                                                                                            |
+| Semana 6 | DD/MM/YYYY | Todos         | Pendiente                                                                                                                            |
