@@ -230,24 +230,184 @@ Re-ejecutando Android Lint sobre la rama con los fixes aplicados, el reporte que
 
 ### Inventario de pruebas
 
-| Id   | Historia | Tipo     | Descripción                                            | Resultado |
-| ---- | -------- | -------- | ------------------------------------------------------ | --------- |
-| TC05 | HU03     | Espresso | Verificar que la lista de artistas carga correctamente | \_        |
-| TC06 | HU03     | Espresso | Verificar que se muestran músicos y bandas             | \_        |
-| TC07 | HU04     | Espresso | Navegar al detalle de un artista                       | \_        |
-| TC08 | HU04     | Espresso | Verificar datos del detalle del artista                | \_        |
-| TC09 | HU07     | Espresso | Crear un álbum con datos válidos                       | \_        |
-| TC10 | HU07     | Espresso | Validar errores en formulario vacío                    | \_        |
+El inventario incluye los **tests nuevos del Sprint 2** (HU03, HU04, HU07 + cobertura de las mejoras de desempeño). Los tests heredados del Sprint 1 (TC01–TC61) siguen ejecutándose como regresión y se documentan en la página [Sprint-1](Sprint-1).
+
+**Resumen al cierre del Sprint 2:**
+
+- **JVM unitarias (todos los módulos):** 90/90 verdes — 51 carry-over del Sprint 1 + **39 nuevos** del Sprint 2.
+- **E2E instrumentadas `:app/src/androidTest`:** 14/14 verdes — 10 carry-over del Sprint 1 + **4 nuevos** del Sprint 2.
+- **Instrumentadas Compose `:feature-home/src/androidTest`:** **8 nuevos** (suite introducida en este sprint).
+- **Total automatizado:** 112 casos verdes (90 JVM + 22 instrumentadas).
+
+#### Pruebas E2E instrumentadas — `:app/src/androidTest` (Sprint 2)
+
+| Id   | Historia        | Test                                                                                    | Descripción                                                                                                            | Estado    |
+| ---- | --------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------- |
+| TC62 | HU03            | `ArtistsEspressoTest#visitor_canOpenArtistsTab_andSeeArtistsScreenHeader`               | Como _Visitor_, abrir la pestaña _Artists_ desde el bottom-nav y ver el header + el placeholder del search pill.       | ✅ Pasa   |
+| TC63 | HU04            | `ArtistDetailNavigationEspressoTest#visitor_canOpenArtistDetail_andReturnViaSystemBack` | Abrir el detalle del artista destacado (`SPOTLIGHT`) y volver al home con el back de sistema.                          | ✅ Pasa\* |
+| TC64 | HU07            | `CreateAlbumNavigationEspressoTest#collectorCanOpenCreateAlbumScreen_andSeeTheForm`     | Como _Collector_, pulsar `+ Add Album` abre el formulario completo (nombre, fecha, cover, descripción, género, label). | ✅ Pasa   |
+| TC65 | HU07 (permisos) | `CreateAlbumNavigationEspressoTest#visitorDoesNotSeeCreateAlbumButton`                  | Como _Visitor_, el botón `+ Add Album` no se renderiza en el catálogo.                                                 | ✅ Pasa   |
+
+> \* TC63 depende del backend: si el endpoint `/musicians` no devuelve artistas, el test se marca como **ignorado** vía `Assume` (no como fallo).
+
+#### Pruebas instrumentadas Compose — `:feature-home/src/androidTest` (Sprint 2)
+
+Pantallas Compose ejercitadas con repositorios fake — independientes del backend.
+
+| Id   | Historia | Test                                                                            | Descripción                                                                                                   | Estado  |
+| ---- | -------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------- |
+| TC66 | HU03     | `ArtistsScreenTest#artistsScreen_displaysArtistsAndSpotlight`                   | La pantalla _Artists_ renderiza header y la lista de artistas inyectada por el fake.                          | ✅ Pasa |
+| TC67 | HU03     | `ArtistsScreenTest#artistsScreen_filtersList_whenUserTypesInSearch`             | Escribir en el campo de búsqueda filtra la lista por nombre (case-insensitive).                               | ✅ Pasa |
+| TC68 | HU03     | `ArtistsScreenTest#artistsScreen_showsEmptyMessage_whenNoArtistsAvailable`      | Catálogo vacío muestra "No artists in the catalog yet."                                                       | ✅ Pasa |
+| TC69 | HU03     | `ArtistsScreenTest#artistsScreen_showsNoMatches_whenQueryHasNoResults`          | Búsqueda sin coincidencias muestra el mensaje "No matches for «query»."                                       | ✅ Pasa |
+| TC70 | HU03     | `ArtistsScreenTest#artistsScreen_clickingArtist_invokesCallback`                | Click sobre una tarjeta de artista dispara `onArtistClick(artist)` con el id correcto.                        | ✅ Pasa |
+| TC71 | HU04     | `ArtistDetailScreenTest#artistDetail_rendersHeroAndNarrative`                   | Detalle renderiza el badge `FEATURED ARTIST`, el nombre, la narrativa y la sección `DISCOGRAPHY` con álbumes. | ✅ Pasa |
+| TC72 | HU04     | `ArtistDetailScreenTest#artistDetail_showsEmptyDiscographyMessage_whenNoAlbums` | Artista sin álbumes muestra "No releases on file yet."                                                        | ✅ Pasa |
+| TC73 | HU04     | `ArtistDetailScreenTest#artistDetail_showsNotFound_whenArtistIsNull`            | Si el repositorio retorna `null`, la pantalla muestra "Artist not found".                                     | ✅ Pasa |
+
+#### Pruebas unitarias JVM — UI / ViewModels (Sprint 2)
+
+| Id   | Historia | Test                                                                         | Estado  |
+| ---- | -------- | ---------------------------------------------------------------------------- | ------- |
+| TC74 | HU03     | `ArtistsViewModelTest#uiState_emitsArtists_afterLoad`                        | ✅ Pasa |
+| TC75 | HU03     | `ArtistsViewModelTest#onQueryChange_filtersArtistsByName_caseInsensitive`    | ✅ Pasa |
+| TC76 | HU03     | `ArtistsViewModelTest#onQueryChange_emptyQuery_restoresAllArtists`           | ✅ Pasa |
+| TC77 | HU03     | `ArtistsViewModelTest#onQueryChange_trimsWhitespace_andStillFinds`           | ✅ Pasa |
+| TC78 | HU04     | `ArtistDetailViewModelTest#uiState_emitsArtistWithAlbums_afterLoad`          | ✅ Pasa |
+| TC79 | HU04     | `ArtistDetailViewModelTest#uiState_setsArtistNull_whenRepositoryReturnsNull` | ✅ Pasa |
+| TC80 | HU04     | `ArtistDetailViewModelTest#uiState_initialState_isLoading`                   | ✅ Pasa |
+
+#### Pruebas unitarias JVM — domain / use cases (Sprint 2)
+
+| Id   | Historia | Test                                                                           | Estado  |
+| ---- | -------- | ------------------------------------------------------------------------------ | ------- |
+| TC81 | HU07     | `CreateAlbumUseCaseTest#invoke_delegatesToRepository_andReturnsTrueOnSuccess`  | ✅ Pasa |
+| TC82 | HU07     | `CreateAlbumUseCaseTest#invoke_delegatesToRepository_andReturnsFalseOnFailure` | ✅ Pasa |
+
+#### Pruebas unitarias JVM — Service Adapter HTTP de artistas (Sprint 2)
+
+`HttpArtistsService` ejercitado contra `MockWebServer`: `GET /musicians` y `GET /musicians/{id}`.
+
+| Id   | Historia | Test                                                                      | Estado  |
+| ---- | -------- | ------------------------------------------------------------------------- | ------- |
+| TC83 | HU03     | `HttpArtistsServiceTest#getMusicians_returnsParsedDtos_onSuccess`         | ✅ Pasa |
+| TC84 | HU03     | `HttpArtistsServiceTest#getMusicians_returnsEmpty_on500`                  | ✅ Pasa |
+| TC85 | HU03     | `HttpArtistsServiceTest#getMusicians_returnsEmpty_on404`                  | ✅ Pasa |
+| TC86 | HU03     | `HttpArtistsServiceTest#getMusicians_returnsEmpty_onMalformedJson`        | ✅ Pasa |
+| TC87 | HU03     | `HttpArtistsServiceTest#getMusicians_returnsEmpty_onEmptyArray`           | ✅ Pasa |
+| TC88 | HU03     | `HttpArtistsServiceTest#getMusicians_skipsNonObjectArrayEntries`          | ✅ Pasa |
+| TC89 | HU04     | `HttpArtistsServiceTest#getMusician_returnsParsedDtoWithAlbums_onSuccess` | ✅ Pasa |
+| TC90 | HU04     | `HttpArtistsServiceTest#getMusician_returnsParsedDto_withEmptyAlbums`     | ✅ Pasa |
+| TC91 | HU04     | `HttpArtistsServiceTest#getMusician_returnsNull_on404`                    | ✅ Pasa |
+| TC92 | HU04     | `HttpArtistsServiceTest#getMusician_returnsNull_on500`                    | ✅ Pasa |
+| TC93 | HU04     | `HttpArtistsServiceTest#getMusician_returnsNull_onMalformedJson`          | ✅ Pasa |
+
+#### Pruebas unitarias JVM — Repository de artistas (Sprint 2)
+
+`RemoteArtistsRepository` con fake `ArtistsService` y fake `ArtistsLocalCache`.
+
+| Id   | Historia     | Test                                                                                   | Estado  |
+| ---- | ------------ | -------------------------------------------------------------------------------------- | ------- |
+| TC94 | HU03         | `RemoteArtistsRepositoryTest#observeArtists_mapsServiceDtosToArtists`                  | ✅ Pasa |
+| TC95 | HU04         | `RemoteArtistsRepositoryTest#observeArtist_returnsArtistWithAlbums_fromDetailEndpoint` | ✅ Pasa |
+| TC96 | HU04         | `RemoteArtistsRepositoryTest#observeArtist_returnsNull_whenServiceReturnsNull`         | ✅ Pasa |
+| TC97 | HU03 (cache) | `RemoteArtistsRepositoryTest#observeArtists_emitsCachedArtists_beforeNetwork`          | ✅ Pasa |
+| TC98 | HU03 (cache) | `RemoteArtistsRepositoryTest#observeArtists_persistsNetworkResponse_intoLocalCache`    | ✅ Pasa |
+
+#### Pruebas unitarias JVM — Cache local con Room (Sprint 2, Robolectric)
+
+| Id    | Historia           | Test                                                               | Estado  |
+| ----- | ------------------ | ------------------------------------------------------------------ | ------- |
+| TC99  | HU01 + HU03 (perf) | `RoomAlbumsLocalCacheTest#read_returnsNull_whenEmpty`              | ✅ Pasa |
+| TC100 | HU01 + HU03 (perf) | `RoomAlbumsLocalCacheTest#write_thenRead_returnsPersistedAlbums`   | ✅ Pasa |
+| TC101 | HU01 + HU03 (perf) | `RoomAlbumsLocalCacheTest#read_returnsNull_whenEntriesAreExpired`  | ✅ Pasa |
+| TC102 | HU01 + HU03 (perf) | `RoomAlbumsLocalCacheTest#write_replacesPreviousEntries`           | ✅ Pasa |
+| TC103 | HU01 + HU03 (perf) | `RoomAlbumsLocalCacheTest#write_skipsAlbumsWithoutId`              | ✅ Pasa |
+| TC104 | HU01 + HU03 (perf) | `RoomAlbumsLocalCacheTest#write_emptyList_isNoop`                  | ✅ Pasa |
+| TC105 | HU03 (perf)        | `RoomArtistsLocalCacheTest#read_returnsNull_whenEmpty`             | ✅ Pasa |
+| TC106 | HU03 (perf)        | `RoomArtistsLocalCacheTest#write_thenRead_returnsPersistedArtists` | ✅ Pasa |
+| TC107 | HU03 (perf)        | `RoomArtistsLocalCacheTest#read_returnsNull_whenEntriesAreExpired` | ✅ Pasa |
+| TC108 | HU03 (perf)        | `RoomArtistsLocalCacheTest#write_replacesPreviousEntries`          | ✅ Pasa |
+| TC109 | HU03 (perf)        | `RoomArtistsLocalCacheTest#write_skipsArtistsWithoutId`            | ✅ Pasa |
+
+#### Pruebas unitarias JVM — `RemoteHomeRepository` extendido con cache (Sprint 2)
+
+Casos nuevos sobre el repositorio existente para validar la combinación memoria → Room → red.
+
+| Id    | Historia    | Test                                                                                      | Estado  |
+| ----- | ----------- | ----------------------------------------------------------------------------------------- | ------- |
+| TC110 | HU01 (perf) | `RemoteHomeRepositoryTest#observeItems_emitsCachedItems_beforeNetwork`                    | ✅ Pasa |
+| TC111 | HU01 (perf) | `RemoteHomeRepositoryTest#observeItems_persistsNetworkResponse_intoLocalCache`            | ✅ Pasa |
+| TC112 | HU01 (perf) | `RemoteHomeRepositoryTest#observeItems_doesNotEmitDuplicate_whenNetworkMatchesLocalCache` | ✅ Pasa |
+
+**Estados posibles:**
+
+- ✅ **Pasa**: implementado y en verde en la última ejecución.
+- ❌ **Falla**: implementado pero con resultado fallido — debe haber un _issue_ asociado.
+- ⏳ **Planeado**: definido en el inventario, pendiente de implementación.
+- ⏸️ **Bloqueado**: no se puede ejecutar por una dependencia externa (backend caído, HU predecesora incompleta, etc.).
 
 ### Script / Casos de prueba en Espresso
 
-_Enlace a los archivos de prueba en el repositorio o descripción de los casos._
+Los scripts de prueba automatizados están versionados en el repositorio:
+
+**E2E instrumentadas en `:app`** (`:app/src/androidTest`):
+
+- [`ArtistsEspressoTest.kt`](../blob/main/app/src/androidTest/kotlin/com/misw4203/vinilos/app/ArtistsEspressoTest.kt) — TC62 (HU03).
+- [`ArtistDetailNavigationEspressoTest.kt`](../blob/main/app/src/androidTest/kotlin/com/misw4203/vinilos/app/ArtistDetailNavigationEspressoTest.kt) — TC63 (HU04).
+- [`CreateAlbumNavigationEspressoTest.kt`](../blob/main/app/src/androidTest/kotlin/com/misw4203/vinilos/app/CreateAlbumNavigationEspressoTest.kt) — TC64–TC65 (HU07).
+
+**Instrumentadas Compose en `:feature-home`** (`:feature-home/src/androidTest`):
+
+- [`ArtistsScreenTest.kt`](../blob/main/feature-home/src/androidTest/java/com/misw4203/vinilos/feature/home/ui/ArtistsScreenTest.kt) — TC66–TC70 (HU03).
+- [`ArtistDetailScreenTest.kt`](../blob/main/feature-home/src/androidTest/java/com/misw4203/vinilos/feature/home/ui/ArtistDetailScreenTest.kt) — TC71–TC73 (HU04).
+
+**Unitarias JVM (Sprint 2):**
+
+- [`ArtistsViewModelTest.kt`](../blob/main/feature-home/src/test/java/com/misw4203/vinilos/feature/home/ui/ArtistsViewModelTest.kt) — TC74–TC77.
+- [`ArtistDetailViewModelTest.kt`](../blob/main/feature-home/src/test/java/com/misw4203/vinilos/feature/home/ui/ArtistDetailViewModelTest.kt) — TC78–TC80.
+- [`CreateAlbumUseCaseTest.kt`](../blob/main/feature-home/src/test/kotlin/com/misw4203/vinilos/feature/home/domain/usecase/CreateAlbumUseCaseTest.kt) — TC81–TC82.
+- [`HttpArtistsServiceTest.kt`](../blob/main/feature-home/src/test/kotlin/com/misw4203/vinilos/feature/home/data/remote/HttpArtistsServiceTest.kt) — TC83–TC93.
+- [`RemoteArtistsRepositoryTest.kt`](../blob/main/feature-home/src/test/java/com/misw4203/vinilos/feature/home/data/repository/RemoteArtistsRepositoryTest.kt) — TC94–TC98.
+- [`RoomAlbumsLocalCacheTest.kt`](../blob/main/feature-home/src/test/kotlin/com/misw4203/vinilos/feature/home/data/cache/RoomAlbumsLocalCacheTest.kt) — TC99–TC104.
+- [`RoomArtistsLocalCacheTest.kt`](../blob/main/feature-home/src/test/kotlin/com/misw4203/vinilos/feature/home/data/cache/RoomArtistsLocalCacheTest.kt) — TC105–TC109.
+- [`RemoteHomeRepositoryTest.kt`](../blob/main/feature-home/src/test/kotlin/com/misw4203/vinilos/feature/home/data/repository/RemoteHomeRepositoryTest.kt) — TC110–TC112 (casos nuevos; los TC27–TC30 del Sprint 1 siguen verdes).
+
+**Ejecución local:**
+
+```bash
+# Pruebas unitarias (JVM) — todos los módulos
+./gradlew test
+
+# Pruebas E2E instrumentadas en :app (requiere emulador o dispositivo conectado)
+./gradlew :app:connectedDebugAndroidTest
+
+# Pruebas instrumentadas Compose en :feature-home (nuevo en Sprint 2)
+./gradlew :feature-home:connectedDebugAndroidTest
+```
+
+### Reportes de ejecución (evidencia)
+
+Como aprendizaje del Sprint 1 (la rúbrica "Se reportan en el repositorio los resultados…" cayó a 3/5 porque la wiki linkeaba a `build/`, carpeta no versionada), en este sprint la evidencia se publica como **capturas de los reportes HTML embebidas directamente en la wiki**. Las imágenes viven en el repo de la wiki bajo `wiki/images/` y se enlazan desde aquí:
+
+| Reporte                                                                            | Captura                                                                                                                                       |
+| ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unitarias JVM — `:feature-home` (`build/reports/tests/testDebugUnitTest/`)         | ![Reporte JVM feature-home](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/sprint2-jvm-feature-home.png)                     |
+| Unitarias JVM — `:feature-auth` (`build/reports/tests/testDebugUnitTest/`)         | ![Reporte JVM feature-auth](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/sprint2-jvm-feature-auth.png)                     |
+| Unitarias JVM — `:core:utils` (`build/reports/tests/test/`)                        | ![Reporte JVM core utils](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/sprint2-jvm-core-utils.png)                         |
+| Unitarias JVM — `:app` (`build/reports/tests/testDebugUnitTest/`)                  | ![Reporte JVM app](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/sprint2-jvm-app.png)                                       |
+| E2E instrumentadas — `:app` (`build/reports/androidTests/connected/debug/`)        | ![Reporte E2E app](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/sprint2-instrumented-app.png)                              |
+| Instrumentadas Compose — `:feature-home` (`build/reports/androidTests/connected/`) | ![Reporte instrumentadas feature-home](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/sprint2-instrumented-feature-home.png) |
+
+> **Pendiente:** subir las 6 capturas anteriores a `wiki/images/` con los nombres listados. Cada captura debe mostrar al menos el contador total de tests + el desglose pasado/fallado del reporte HTML correspondiente. Generar los reportes localmente con `./gradlew test` y `./gradlew :app:connectedDebugAndroidTest :feature-home:connectedDebugAndroidTest`.
 
 ### Reporte de defectos
 
-| Id  | Descripción | Severidad | Estado |
-| --- | ----------- | --------- | ------ |
-| —   | —           | —         | —      |
+Sin defectos abiertos al cierre del Sprint 2.
+
+| Id  | Descripción | HU  | Severidad | Estado | Issue |
+| --- | ----------- | --- | --------- | ------ | ----- |
+| —   | —           | —   | —         | —      | —     |
 
 ### Análisis de desempeño
 

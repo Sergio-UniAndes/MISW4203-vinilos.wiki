@@ -93,7 +93,7 @@ La distribución de historias de usuario a lo largo de los 3 sprints es la sigui
 | HU08 | Asociar tracks con un álbum         | Coleccionista | 3      | Sprint 3 |
 | HU09 | Comentar un álbum                   | Coleccionista | 2      | Sprint 3 |
 
-### Iteración 1 (actual)
+### Iteración 1
 
 - **Foco de pruebas:** E2E manuales y basadas en APIs + E2E automatizadas con Espresso/Compose UI Test, complementadas con unitarias sobre `ViewModel`, casos de uso, mapper y la nueva capa de Service Adapter HTTP.
 - **HUs cubiertas:** HU01 (consultar catálogo de álbumes) y HU02 (consultar detalle de un álbum), ambas desde el rol _Visitante_; los escenarios de visibilidad de acciones por rol también se ejercitan desde _Coleccionista_ como precondición para HU07–HU09.
@@ -108,10 +108,22 @@ La distribución de historias de usuario a lo largo de los 3 sprints es la sigui
   - El flujo de selección de rol (pantalla de autenticación) no corresponde a una HU formal, pero es precondición para llegar a la pantalla de catálogo, por lo que se incluye en los escenarios E2E como paso previo al flujo de HU01 y HU02.
   - Tras la introducción del patrón **Service Adapter** (`HomeService` / `HttpHomeService`), el repositorio y el adaptador HTTP se prueban por separado: el primero con un fake del service (rápido, sin red), el segundo contra `MockWebServer` (transporte real, payloads simulados). Este split queda como referencia para nuevos servicios de iteraciones siguientes.
 
-### Iteración 2 _(a completar al iniciar el sprint 2)_
+### Iteración 2 (actual)
 
-- **Foco de pruebas:** _(pendiente)_.
+- **Foco de pruebas:** mantenimiento de los escenarios E2E y unitarios de Sprint 1, más nueva cobertura para artistas (HU03 + HU04, ambos como _Visitor_) y la primera funcionalidad de escritura — creación de álbum (HU07, rol _Collector_). Adicionalmente se prueban las **mejoras de desempeño** introducidas en este sprint: cache en memoria + Room (con TTL) sobre catálogo y artistas.
 - **HUs cubiertas:** HU03 (listado de artistas), HU04 (detalle de artista) y HU07 (crear álbum, rol _Coleccionista_).
+- **Cobertura por capa:**
+  - **UI / ViewModels:** `ArtistsViewModel` (HU03), `ArtistDetailViewModel` (HU04), `CreateAlbumScreen` ejercitado vía E2E (HU07). `HomeViewModel` se mantiene como regresión de Sprint 1.
+  - **Pantallas Compose** (instrumentadas en `:feature-home`): `ArtistsScreen` (lista + búsqueda + estado vacío + click) y `ArtistDetailScreen` (héroe, discografía vacía, "no encontrado"), ambas con repositorios fake — independientes del backend.
+  - **Domain / use cases:** `CreateAlbumUseCase` (delegación a repositorio en éxito y fracaso). `ObserveArtistsUseCase` y `ObserveArtistDetailUseCase` se ejercitan transitivamente vía sus ViewModels.
+  - **Datos / Service Adapter:** `RemoteArtistsRepository` con fake `ArtistsService` (mapeo + cache); `HttpArtistsService` con `MockWebServer` cubriendo `GET /musicians` (6 casos: 200, 500, 404, JSON malformado, array vacío, entradas no-objeto) y `GET /musicians/{id}` (5 casos: 200 con álbumes, 200 sin álbumes, 404, 500, JSON malformado).
+  - **Cache local (Room) y combinación memoria → Room → red:** `RoomAlbumsLocalCacheTest` y `RoomArtistsLocalCacheTest` con Robolectric (TTL, escritura/lectura, reemplazo, filas sin id); `RemoteHomeRepositoryTest` y `RemoteArtistsRepositoryTest` extendidos para validar que el cache emite primero y que la red persiste sin emisiones duplicadas.
+  - **E2E `:app`:** `ArtistsEspressoTest` (acceso a la pestaña _Artists_ desde _Visitor_), `ArtistDetailNavigationEspressoTest` (apertura del artista destacado y regreso vía back de sistema; data-dependent, se salta con `Assume` si el backend no está), `CreateAlbumNavigationEspressoTest` (visibilidad y formulario _Create Album_ como _Collector_; ausencia del botón como _Visitor_).
+- **Entregables de prueba:** inventario de casos en la página `Sprint-2`, scripts versionados en el repo (`app/src/androidTest`, `feature-home/src/{androidTest,test}`, `feature-auth/src/test`, `core/utils/src/test`), evidencia de ejecución (capturas de los reportes HTML adjuntas al cierre del sprint, ver §12.2) y _issues_ por defectos detectados.
+- **Observaciones:**
+  - Los tests `ArtistsScreenTest` y `ArtistDetailScreenTest` viven en `:feature-home/src/androidTest` (instrumentados a nivel de Composable) y **no** se ejecutan dentro de `./gradlew :app:connectedDebugAndroidTest`. Para ejercitarlos hay que correr `./gradlew :feature-home:connectedDebugAndroidTest` aparte. Ambos están reportados en el inventario del sprint.
+  - Se adoptó **Robolectric 4.10.3** únicamente para los tests de Room (necesitan un `Context` Android pero no un emulador). Se inyecta `NoopAlbumsLocalCache` / cache fake en los tests de repositorio que no quieren tocar Room.
+  - Un escenario E2E de HU04 depende de que el backend devuelva al menos un artista; se marca como skip vía `Assume` cuando el catálogo viene vacío. Esto evita falsos rojos en CI/local sin red, pero implica que el resultado del test se reporta como _ignorado_ — no como _pasa_ — cuando aplica.
 
 ### Iteración 3 _(a completar al iniciar el sprint 3)_
 
@@ -189,6 +201,9 @@ Todos los miembros del equipo son responsables de la calidad. De forma operativa
 | kotlinx-coroutines-test              | 1.8.1                | Control de dispatchers y tiempo virtual en pruebas                  |
 | okhttp3 mockwebserver                | 4.12.0               | Servidor HTTP en memoria para pruebas del Service Adapter           |
 | org.json:json                        | 20240303             | Implementación real de `org.json` para tests JVM (las stubs fallan) |
+| androidx.room:room-testing           | 2.6.1                | Tests sobre entidades/DAOs (Sprint 2: cache local)                  |
+| Robolectric                          | 4.10.3               | Provee `Context` Android a tests JVM de Room sin emulador           |
+| androidx.test.core / runner          | 1.7.0                | Runner para pruebas instrumentadas                                  |
 | androidx.test.ext:junit              | 1.3.0                | Runner para pruebas instrumentadas                                  |
 | androidx.test.espresso:espresso-core | 3.7.0                | Interacciones a nivel de sistema Android                            |
 | androidx.compose.ui:ui-test-junit4   | BOM 2024.06.00       | Interacciones sobre árbol semántico de Compose                      |
@@ -217,20 +232,31 @@ Todos los miembros del equipo son responsables de la calidad. De forma operativa
   ```bash
   ./gradlew :feature-auth:test
   ./gradlew :app:connectedDebugAndroidTest
+  ./gradlew :feature-home:connectedDebugAndroidTest   # tests Compose de pantallas (Sprint 2)
   ```
 
 ### 12.2. Reporte
 
-Los reportes HTML generados por Gradle quedan en:
+Gradle deja los reportes HTML en rutas locales que **no se versionan** (la carpeta `build/` está en `.gitignore`):
 
-- `feature-*/build/reports/tests/testDebugUnitTest/index.html` (unitarias)
-- `app/build/reports/androidTests/connected/index.html` (instrumentadas)
+- `feature-*/build/reports/tests/testDebugUnitTest/index.html` (unitarias por módulo)
+- `app/build/reports/androidTests/connected/debug/index.html` (instrumentadas `:app`)
+- `feature-home/build/reports/androidTests/connected/debug/index.html` (instrumentadas Compose `:feature-home`)
 
-Al cierre de cada iteración se adjunta un resumen de los resultados (número de casos, pasados/fallidos, defectos abiertos) en la página _Reporte de pruebas — Iteración N_ de la wiki.
+Por eso, al cierre de cada iteración se publica la **evidencia** dentro de la propia wiki — no como links a `build/`, sino como capturas de los reportes HTML cargadas en `wiki/images/` y embebidas en la página `Sprint-N`. La sección "Artefactos de prueba" del sprint debe incluir, como mínimo:
+
+1. Tabla con el inventario completo de casos (id, HU, archivo, descripción, estado).
+2. Capturas de cada reporte ejecutado (resumen por módulo + reporte de instrumentadas), con el conteo total visible.
+3. Enlaces directos a los archivos `.kt` del repositorio que contienen los scripts de prueba (con `blob/main/...`).
+4. Tabla de defectos abiertos / cerrados en el sprint.
+
+Esto cumple la rúbrica "se reportan en el repositorio los resultados de la estrategia de pruebas" sin tener que versionar la carpeta `build/`.
 
 ## 13. Historial de cambios
 
-| Fecha    | Iteración | Cambio                                                                                                                                                                                                                                                                                                                                                                                       |
-| -------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sprint 1 | 1         | Versión inicial del documento.                                                                                                                                                                                                                                                                                                                                                               |
-| Sprint 1 | 1         | Cierre Sprint 1: cobertura ampliada a HU02, capa de Service Adapter (`HomeService`/`HttpHomeService`) probada con `MockWebServer`, `RemoteHomeRepository` aislado con fake del service, `AlbumMapper` con 11 casos límite, totalizando 61 tests automatizados (10 E2E + 51 JVM) en verde. Adición de `org.json:json` real como dependencia de tests para evitar fallos por stubs de Android. |
+| Fecha    | Iteración | Cambio                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sprint 1 | 1         | Versión inicial del documento.                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| Sprint 1 | 1         | Cierre Sprint 1: cobertura ampliada a HU02, capa de Service Adapter (`HomeService`/`HttpHomeService`) probada con `MockWebServer`, `RemoteHomeRepository` aislado con fake del service, `AlbumMapper` con 11 casos límite, totalizando 61 tests automatizados (10 E2E + 51 JVM) en verde. Adición de `org.json:json` real como dependencia de tests para evitar fallos por stubs de Android.                                                                    |
+| Sprint 2 | 2         | Apertura Sprint 2: foco en HU03/HU04/HU07. Se añade soporte de Room (`androidx.room:room-testing` + Robolectric) para probar el cache local introducido por las mejoras de desempeño. Se incorpora `:feature-home:connectedDebugAndroidTest` como suite adicional de instrumentadas Compose (`ArtistsScreen` y `ArtistDetailScreen`).                                                                                                                           |
+| Sprint 2 | 2         | Cierre Sprint 2: cobertura completa para HU03 (artistas), HU04 (detalle artista) y HU07 (crear álbum como _Collector_) — 39 tests JVM nuevos + 4 E2E `:app` nuevos + 8 instrumentadas Compose en `:feature-home`. Total acumulado: **90 JVM + 22 instrumentadas (14 `:app` + 8 `:feature-home`)** verdes. Se ajusta §12.2 para versionar la evidencia como capturas embebidas en la wiki, no como links a `build/` (cierre del hallazgo del tutor en Sprint 1). |
