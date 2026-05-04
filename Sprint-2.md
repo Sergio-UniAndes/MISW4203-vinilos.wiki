@@ -417,7 +417,7 @@ _Resultados de profiling: tiempo de carga de listas, uso de memoria, llamadas a 
 
 ## APK
 
-- **Descarga directa:** [vinilos-sprint2-debug.apk](https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/download/v2.0.0-sprint2-avance/vinilos-sprint2-avance-debug.apk)
+- **Descarga directa:** [vinilos-sprint2-avance-debug.apk](https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/download/v2.0.0-sprint2-avance/vinilos-sprint2-avance-debug.apk)
 - **Página del release:** <https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/tag/v2.0.0-sprint2-avance>
 - **versionName:** `2.0.0-sprint2-avance`
 - **Backend esperado:** `https://back-vynils-production.up.railway.app/` (Railway, HTTPS). El APK funciona out-of-the-box; no requiere levantar nada local.
