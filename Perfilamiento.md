@@ -1,12 +1,13 @@
-
 [DASHBOARD-ANALISIS](https://perfilamiento-vinilos.netlify.app/)
 
 Descripción general
+
 - Informe: `[DASHBOARD-ANALISIS](https://perfilamiento-vinilos.netlify.app/)` — Informe comparativo de rendimiento de la app `com.misw4203.vinilos` entre tres dispositivos (Samsung SM-G780F, Poco M6 Pro, Xiaomi 11 Lite 5G NE).
 - Herramienta: Android Studio Profiler 2025.3
 - Datos incluidos: Live View (telemetría), Track Memory (JAVA_KOTLIN_ALLOCATIONS), HPROF y capturas de sistema.
 
 Resumen de hallazgos clave
+
 - Samsung SM-G780F (Gama alta)
   - GC avg: 36.4 ms (bajo) — experiencia UI esperada sin jank perceptible.
   - Java Heap controlado (~21 MB en track, ~14 MB en telemetría).
@@ -23,23 +24,21 @@ Resumen de hallazgos clave
   - Influencia de MIUI 13 y LPDDR4X en latencias y gestión de memoria.
 
 Interpretación
+
 - La capa Java/Kotlin parece bien gestionada (Alloc/Free ~1:1, Java Heap controlado). Los problemas principales vienen de la memoria nativa y pausas del GC en dispositivos con memoria y arquitecturas menos favorecedoras.
 - El Poco M6 Pro muestra un caso crítico: crecimiento nativo muy alto combinado con pausas GC muy largas, lo que sugiere fugas o buffers nativos no liberados (bibliotecas de imágenes, codecs, NDK). La interacción con LPDDR4X y el collector de ART puede agravar la latencia.
 - Samsung exhibe mejor latencia GC y mayor asignación gráfica — buen rendimiento UI, pero con aumento notable en native heap que merece investigación.
 
 Conclusiones y prioridades
+
 1. Prioridad alta — investigar y corregir crecimiento nativo en Poco M6 Pro: revisar uso de Glide/Coil/Bitmap, liberación explícita de buffers multimedia y analizar con HPROF/Native heap snapshots para identificar los allocs nativos.
 2. Prioridad media — reducir allocaciones en hot paths (onDraw/onScroll/main thread) y usar pooling para objetos temporales; activar StrictMode en desarrollo.
 3. Prioridad media — adaptar calidad de imágenes y caching según memoria disponible en runtime (ActivityManager.getMemoryInfo()).
 4. Prioridad baja — optimizar overdraw y draw calls en Samsung si se desea reducir consumo gráfico, aunque su latencia GC es buena.
 
 Recomendaciones prácticas
+
 - Capturas y análisis adicionales: abrir los archivos `capture_system_*.hprof` con Android Studio para buscar objetos retenidos nativos y la traza `capture_system_*.trace` para eventos de UI/threads.
 - Implementar límites de LRU cache y reciclaje de bitmaps; usar Bitmap.recycle() y verificar configuraciones de las librerías de imágenes para liberar caches nativos.
 - Evitar escrituras frecuentes en LPDDR4X: batch de accesos a DB/SharedPreferences; preferir DataStore y operaciones asíncronas.
 - Instrumentar con Firebase Performance o similar en producción para validar comportamiento real por modelo de dispositivo.
-
-
-
-
-

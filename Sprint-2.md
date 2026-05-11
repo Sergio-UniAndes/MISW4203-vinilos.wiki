@@ -405,21 +405,21 @@ Como aprendizaje del Sprint 1 (la rúbrica "Se reportan en el repositorio los re
 
 Sin defectos abiertos al cierre del Sprint 2.
 
-| Id  | Descripción | HU  | Severidad | Estado | Issue |
-| --- | ----------- | --- | --------- | ------ | ----- |
-| —   | —           | —   | —         | —      | —     |
+| Id  | Descripción                                   | HU  | Severidad | Estado | Issue |
+| --- | --------------------------------------------- | --- | --------- | ------ | ----- |
+| —   | Sin defectos abiertos al cierre del Sprint 1. | —   | —         | —      | —     |
 
-### Análisis de desempeño
+### Pefilamiento
 
-_Resultados de profiling: tiempo de carga de listas, uso de memoria, llamadas a la API (tiempos de respuesta)._
+- [[Perfilamiento|Perfilamiento]]
 
 ---
 
 ## APK
 
-- **Descarga directa:** [vinilos-sprint2-avance-debug.apk](https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/download/v2.0.0-sprint2-avance/vinilos-sprint2-avance-debug.apk)
-- **Página del release:** <https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/tag/v2.0.0-sprint2-avance>
-- **versionName:** `2.0.0-sprint2-avance`
+- **Descarga directa:** [vinilos-sprint2-debug.apk](https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/download/v2.0.0-sprint2/vinilos-sprint2-debug.apk)
+- **Página del release:** <https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/tag/v2.0.0-sprint2>
+- **versionName:** `2.0.0-sprint2`
 - **Backend esperado:** `https://back-vynils-production.up.railway.app/` (Railway, HTTPS). El APK funciona out-of-the-box; no requiere levantar nada local.
 
 > APK firmado con la _debug keystore_ universal. Habilita "Instalar apps de fuentes desconocidas" en tu dispositivo Android antes de instalar.
@@ -513,7 +513,4 @@ xychart-beta
 | Semana   | Fecha      | Participantes | Enlace / Descripción                                                                                                                 |
 | -------- | ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Semana 5 | 01/05/2026 | Todos         | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQAd8HgXdtLhRIyYy08X0YZmAbsuwPM1yB6EgdY1A831Mqc) |
-| Semana 6 | 10/05/2026 | Todos         | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQBetWH3wmM6SKFf0lhJ0PlIAYkhO9q7JvaUIs-J4IVOYMc)                                                                                                                            |
-
-# PERFILAMIENTO 
-[perfilamiento](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/Perfilamiento)
+| Semana 6 | 10/05/2026 | Todos         | [Video](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQBetWH3wmM6SKFf0lhJ0PlIAYkhO9q7JvaUIs-J4IVOYMc) |
