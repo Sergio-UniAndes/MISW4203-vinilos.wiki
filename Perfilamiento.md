@@ -40,10 +40,6 @@ Recomendaciones prácticas
 - Evitar escrituras frecuentes en LPDDR4X: batch de accesos a DB/SharedPreferences; preferir DataStore y operaciones asíncronas.
 - Instrumentar con Firebase Performance o similar en producción para validar comportamiento real por modelo de dispositivo.
 
-Cómo reproducir / pasos siguientes recomendados
-1. Reproducir la sesión en el Poco M6 Pro con Android Studio Profiler, capturar HPROF y traza completa.
-2. Usar el visualizador de heap nativo y snapshots para comparar diferencias entre tiempos t0, tX y tFinal.
-3. Identificar las clases y stacks que provocan las mayores asignaciones nativas y corregir liberación/uso de recursos.
 
 
 
