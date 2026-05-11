@@ -407,9 +407,11 @@ Sin defectos abiertos al cierre del Sprint 2.
 
 | Id  | Descripción                                   | HU  | Severidad | Estado | Issue |
 | --- | --------------------------------------------- | --- | --------- | ------ | ----- |
-| —   | Sin defectos abiertos al cierre del Sprint 1. | —   | —         | —      | —     |
+| —   | Sin defectos abiertos al cierre del Sprint 2. | —   | —         | —      | —     |
 
-### Pefilamiento
+---
+
+### Pefilamiento y Análisis de Desempeño
 
 - [[Perfilamiento|Perfilamiento]]
 
