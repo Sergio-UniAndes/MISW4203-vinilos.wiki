@@ -1,6 +1,6 @@
 # Informe de Perfilamiento — Resumen
 
-Este directorio contiene el informe visual generado por Android Studio Profiler (archivo `perfilamiento.html`) y las trazas asociadas utilizadas para el análisis: `capture_system_*.hprof`, `capture_system_*.trace`, `telemetry_*.asdb` y `track_memory_*.asdb`.
+[DASHBOARD-ANALISIS](https://perfilamiento-vinilos.netlify.app/)
 
 Descripción general
 - Informe: `perfilamiento.html` — Informe comparativo de rendimiento de la app `com.misw4203.vinilos` entre tres dispositivos (Samsung SM-G780F, Poco M6 Pro, Xiaomi 11 Lite 5G NE).
