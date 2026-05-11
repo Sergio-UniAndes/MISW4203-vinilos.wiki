@@ -1,4 +1,4 @@
-# Informe de Perfilamiento — Resumen
+# Perfilamiento 
 
 [DASHBOARD-ANALISIS](https://perfilamiento-vinilos.netlify.app/)
 
