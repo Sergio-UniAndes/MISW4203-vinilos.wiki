@@ -3,7 +3,7 @@
 [DASHBOARD-ANALISIS](https://perfilamiento-vinilos.netlify.app/)
 
 Descripción general
-- Informe: `perfilamiento.html` — Informe comparativo de rendimiento de la app `com.misw4203.vinilos` entre tres dispositivos (Samsung SM-G780F, Poco M6 Pro, Xiaomi 11 Lite 5G NE).
+- Informe: `[DASHBOARD-ANALISIS](https://perfilamiento-vinilos.netlify.app/)` — Informe comparativo de rendimiento de la app `com.misw4203.vinilos` entre tres dispositivos (Samsung SM-G780F, Poco M6 Pro, Xiaomi 11 Lite 5G NE).
 - Herramienta: Android Studio Profiler 2025.3
 - Datos incluidos: Live View (telemetría), Track Memory (JAVA_KOTLIN_ALLOCATIONS), HPROF y capturas de sistema.
 
