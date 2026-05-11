@@ -1,4 +1,3 @@
-# Perfilamiento 
 
 [DASHBOARD-ANALISIS](https://perfilamiento-vinilos.netlify.app/)
 
