@@ -45,67 +45,6 @@ Cómo reproducir / pasos siguientes recomendados
 2. Usar el visualizador de heap nativo y snapshots para comparar diferencias entre tiempos t0, tX y tFinal.
 3. Identificar las clases y stacks que provocan las mayores asignaciones nativas y corregir liberación/uso de recursos.
 
-Contacto
-Si necesitas que redacte un informe más detallado por hallazgo (con capturas de heap y callstacks relevantes), o que implemente pruebas automatizadas de estrés de memoria, dime y lo preparo.
 
-Análisis detallado
-------------------
-- Causa raíz probable del comportamiento en `Poco M6 Pro`:
-  - Crecimiento nativo (+1,210%) y pausas GC extremadamente largas indican asignaciones nativas acumuladas que fuerzan ciclos completos de GC. Los culpables típicos son Bitmaps nativos, buffers de decodificación de vídeo/áudio o buffers provistos por librerías que no liberan correctamente memoria en sus callbacks.
-  - El elevado uso de `Other Private` y `Stack` sugiere también múltiples threads y/o estructuras nativas que mantienen referencias.
-
-- Diferencias entre dispositivos:
-  - Samsung: mejor comportamiento de GC por más RAM y LPDDR5; mayor graphics memory por política de compositor/driver.
-  - Poco: hardware (LPDDR4X + MediaTek) con latencias mayores en escritura/allocs y un collector ART menos tolerante en este escenario — explica pausas mayores.
-  - Xiaomi: valores estimados muestran comportamiento intermedio, con overhead adicional por MIUI.
-
-- Impacto en la app:
-  - En dispositivos como Poco, usuarios experimentarán jank severo e incluso ANR en interacciones pesadas (navegación entre pantallas con imágenes, scrolls intensivos, reproducción multimedia).
-  - En Samsung hay mayor consumo global de RAM que puede afectar a multitasking y background kills en configuraciones con baja memoria disponible.
-
-Oportunidades de mejora (acciones concretas)
--------------------------------------------
-Prioridad Alta
-- Diagnóstico nativo profundo
-  - Capturar snapshots HPROF en 3 puntos (inicio, tras actividad intensiva, al final) y generar diffs para identificar las clases/allocs responsables. Repetir con la sesión del Poco.
-  - Revisar configuraciones de librerías de imágenes (Glide/Coil/Picasso): limitar tamaño máximo de bitmaps, activar inBitmap/reuse y reducir calidad de decode en dispositivos con <8GB.
-  - Inspeccionar uso de codecs y buffers multimedia; asegurarse de liberar Surface/MediaCodec y callbacks en onPause/onDestroy.
-
-Prioridad Media
-- Reducir allocations en hot-paths
-  - Evitar new objects en `onDraw()`, `onBindViewHolder()` y callbacks de scroll; reutilizar objetos, usar pools (Pools.SynchronizedPool, ObjectPool) y arrays pre-allocados.
-  - RecyclerView: usar `setHasFixedSize(true)`, ViewHolder reutilizable, DiffUtil para cambios y evitar invalidaciones completas.
-  - Activar StrictMode durante desarrollo para detectar allocs en main thread.
-
-- Escrituras y operaciones IO
-  - Batch de escrituras a disco/DB; usar `DataStore` asincrónico en lugar de writes frecuentes a `SharedPreferences`.
-  - Asegurar que Room operate en Dispatchers.IO y usar transacciones para agrupar operaciones.
-
-Prioridad Baja
-- Optimización gráfica y rendering
-  - Reducir overdraw (layout inspector, GPU overdraw), usar `clipRect()` y `quickReject()` en custom views, y bajar resoluciones de imagen cuando el dispositivo lo requiera.
-  - Revisar uso de hardware bitmaps (Hardware Bitmaps pueden incrementar memory mapping nativo); evaluar trade-offs de performance vs memoria.
-
-Métricas sugeridas para seguimiento (KPI)
-- GC avg latency (ms) por dispositivo — objetivo: <100ms en dispositivos de producción.
-- Native heap growth rate (KB/s) durante escenarios de uso — objetivo: crecimiento estabilizado <5% por sesión típica.
-- OOMs y ANRs por modelo de dispositivo en producción.
-- Frame drops / jank count (frames >16ms) durante scrolls y navegación.
-
-Pruebas y verificación
-- Crear un test de estrés reproducible (UIAutomator o Espresso con acciones repetitivas y scrolls) para ejecutar en CI en un emulador o dispositivo físico.
-- Ejecutar la prueba con profiling activado y validar que:
-  1) Native heap no crece sin bound tras X iteraciones.
-  2) GC avg no sobrepasa umbral configurado.
-
-Cómo reproducir / pasos siguientes recomendados
-1. Reproducir la sesión en el Poco M6 Pro con Android Studio Profiler, capturar HPROF y traza completa.
-2. Usar el visualizador de heap nativo y snapshots para comparar diferencias entre tiempos t0, tX y tFinal.
-3. Identificar las clases y stacks que provocan las mayores asignaciones nativas y corregir liberación/uso de recursos.
-
-Contacto
-Si necesitas que redacte un informe más detallado por hallazgo (con capturas de heap y callstacks relevantes), o que implemente pruebas automatizadas de estrés de memoria, dime y lo preparo.
-
-Fecha del informe: Mayo 2025 (según metadatos en `perfilamiento.html`).
 
 
