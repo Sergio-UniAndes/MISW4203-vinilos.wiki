@@ -108,4 +108,4 @@ _Completar al cierre del sprint._
 
 | Fecha | Participantes | Enlace / Descripción |
 | --- | --- | --- |
-| DD/MM/YYYY | Todos | _ |
+| 13/05/2026 | Todos | _ |
