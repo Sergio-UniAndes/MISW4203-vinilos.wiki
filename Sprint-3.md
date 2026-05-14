@@ -88,6 +88,8 @@ _Enlace al APK final del MVP._
 
 ## Retrospectiva final
 
+_Link final_
+
 **¿Qué salió bien en el proyecto?**
 
 _Completar al cierre del sprint._
