@@ -81,6 +81,11 @@ _Enlace al APK final del MVP._
 
 ---
 
+## Retrospectiva Sprint 2
+
+[Link Restrospectiva Sprin 2](https://uniandes-my.sharepoint.com/:v:/g/personal/s_ruizp23_uniandes_edu_co/IQDDRw_-PDXsRZ3nPtGnY_waASsk6z9xi6y2uDjYIoqVq2E?e=RWzuc3)
+
+
 ## Retrospectiva final
 
 **¿Qué salió bien en el proyecto?**
