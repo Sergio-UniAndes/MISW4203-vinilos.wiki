@@ -399,8 +399,6 @@ Como aprendizaje del Sprint 1 (la rúbrica "Se reportan en el repositorio los re
 | E2E instrumentadas — `:app` (`build/reports/androidTests/connected/debug/`)        | ![Reporte E2E app](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/sprint2-instrumented-app.png)                              |
 | Instrumentadas Compose — `:feature-home` (`build/reports/androidTests/connected/`) | ![Reporte instrumentadas feature-home](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/sprint2-instrumented-feature-home.png) |
 
-> **Pendiente:** subir las 6 capturas anteriores a `wiki/images/` con los nombres listados. Cada captura debe mostrar al menos el contador total de tests + el desglose pasado/fallado del reporte HTML correspondiente. Generar los reportes localmente con `./gradlew test` y `./gradlew :app:connectedDebugAndroidTest :feature-home:connectedDebugAndroidTest`.
-
 ### Reporte de defectos
 
 Sin defectos abiertos al cierre del Sprint 2.
