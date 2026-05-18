@@ -133,6 +133,77 @@ Las aristas llevan la operación que atraviesan (p. ej. `observeItems()`, `obser
 
 ---
 
+## Buenas prácticas de desempeño y prevención de ANR
+
+Las tres prácticas introducidas en el Sprint 2 — **hilos / co-rutinas**, **caching en memoria** y **almacenamiento local con Room** — se mantienen vigentes en el Sprint 3 y se extienden de forma uniforme a las HUs nuevas:
+
+- **HU05 (listado de coleccionistas)** reaplica el mismo patrón cache→Room→red sobre `RemoteCollectorsRepository`, añadiendo `CollectorEntity` al esquema Room.
+- **HU08 (asociar tracks a un álbum)** reusa el repositorio existente `RemoteHomeRepository`; su operación de escritura `addTrack` sigue el mismo aislamiento de IO que `createAlbum` (HU07).
+- **HU09 (comentar un álbum)** aplica una variante de caching en memoria por álbum (con _merge_ que preserva comentarios recién posteados) y, conscientemente, **no usa Room** — explicado más abajo.
+
+### 1. Hilos / co-rutinas (prevención de ANR)
+
+Sin cambios de patrón respecto al Sprint 2: toda operación que toque red, disco o parseo se ejecuta fuera del main thread.
+
+- **Repositorios** declaran sus `Flow` con `.flowOn(Dispatchers.IO)` y las operaciones `suspend` de escritura usan `withContext(Dispatchers.IO)`. El `CoroutineDispatcher` es inyectable para hacerlos testeables. Se aplica de forma uniforme a `RemoteHomeRepository`, `RemoteArtistsRepository`, **`RemoteCollectorsRepository`** (HU05) y **`RemoteCommentsRepository`** (HU09).
+- **Services HTTP** (`HttpHomeService`, `HttpArtistsService`, **`HttpCollectorsService`**, **`HttpCommentsService`**) exponen funciones `suspend` y nunca abren conexiones desde el main thread. `HttpHomeService.addTrack` (HU08) y `HttpCommentsService.postComment` (HU09) siguen el mismo patrón POST + JSON + cierre en `finally` que `createAlbum`.
+- **ViewModels** consumen los flujos con `viewModelScope` + `stateIn(SharingStarted.WhileSubscribed(5_000))`, lo que mantiene la suscripción mientras la UI está visible y la libera 5 s después de que se desuscribe — evita trabajo en background innecesario y cancela coroutines al limpiar el `ViewModel`. Esto aplica también a `CollectorsViewModel` (HU05) y al `AlbumDetailViewModel` extendido para HU09.
+  - **Excepción justificada**: en `AlbumDetailViewModel` el flujo derivado `firstCollectorId` usa `SharingStarted.Eagerly`. Es necesario para que el `collector.id` esté resuelto cuando el usuario pulse _Post_ (el modelo de sesión no tiene identidad propia; se toma el primer registro de `/collectors`). No introduce trabajo en el main thread porque el upstream ya está en `Dispatchers.IO`.
+
+### 2. Caching en memoria
+
+Cada repositorio mantiene un `MutableStateFlow` con la última lista emitida. En cada nueva suscripción a `observeItems()` / `observeArtists()` / `observeCollectors()`:
+
+1. Si el cache de memoria tiene contenido, se emite **sin tocar disco ni red** (renderizado instantáneo).
+2. Aun así se dispara un refresco a red en background; si la respuesta cambió respecto al cache, se emite de nuevo.
+3. Si el backend responde vacío (transport failure colapsado a `[]` por el Service), se conserva el cache previo en lugar de blanquearlo.
+
+`RemoteCollectorsRepository` aplica este patrón al pie de la letra (HU05).
+
+**Variante para HU09 (comentarios)**. Como los comentarios son una lista que **crece** por álbum (no un catálogo global refrescable), el cache se modela como `MutableStateFlow<Map<String, List<AlbumComment>>>` con `albumId` como clave. Además, `RemoteCommentsRepository.refresh()` aplica `mergePreservingLocalAppends` para conservar los comentarios recién posteados que el backend aún no devuelve en un GET (el POST devuelve el comentario creado, pero un GET inmediato puede no traerlo todavía por consistencia eventual del microservicio). Sin esto, el comentario "desaparecería" de la UI por unos segundos tras postearlo.
+
+### 3. Almacenamiento local con Room
+
+Persistencia entre ejecuciones para que la app abra con datos aunque no haya red.
+
+- **Esquema**: tres entidades — `AlbumEntity`, `ArtistEntity` y **`CollectorEntity`** (nueva en HU05) — en `VinilosDatabase` (Room 2.6.1, KSP, `version = 2` con `fallbackToDestructiveMigration()` para absorber el bump de esquema sin migración manual, aceptable en debug/MVP). Cada fila lleva `cachedAtMillis` para aplicar TTL.
+- **DAOs** `AlbumDao` / `ArtistDao` / **`CollectorDao`** exponen `getAll`, `insertAll(REPLACE)` y `replaceAll` (`@Transaction`).
+- **Abstracción** `AlbumsLocalCache` / `ArtistsLocalCache` / **`CollectorsLocalCache`**: el repositorio depende de la interfaz, no de Room. Las implementaciones `Room*LocalCache` aplican un **TTL de 5 minutos** (configurable) y descartan filas vencidas; además exponen `readStale()` como fallback offline cuando la red falla y no hay cache en memoria. Se inyecta `Noop*LocalCache` por defecto en pruebas para no necesitar Robolectric en cada test.
+- **DI manual**: `AppContainer(context)` recibe el `applicationContext` desde `MainActivity` y lo pasa a los `provide…Repository(context = …)`. La instancia de la base de datos se construye una sola vez vía `VinilosDatabase.get(context)` (singleton thread-safe con `@Volatile` + `synchronized`).
+
+**Decisión consciente para HU09 (no persistir comentarios)**. Los comentarios son una colección que **crece** por álbum, no un catálogo refrescable como albums/artists/collectors. Persistirlos en Room sin sincronización robusta multi-dispositivo generaría inconsistencias (un comentario creado en un dispositivo viviría en su Room indefinidamente, sin reflejar borrados o cambios remotos). El cache en memoria + el _merge_ de la sección anterior cubren el problema real — "no perder el comentario que acabo de postear" — que es lo que el patrón Sprint 2 estaba mitigando para los catálogos.
+
+### Flujo combinado (memoria → Room → red)
+
+```
+observeItems() / observeArtists() / observeCollectors()
+  ├─ memory cache  → emite si hay (sin I/O)
+  ├─ Room          → emite si no hay en memoria y el snapshot está fresco (TTL ≤ 5 min)
+  ├─ HTTP          → emite si la red trae datos distintos a lo emitido; persiste en Room
+  └─ readStale()   → fallback offline: si la red falla y no se emitió nada, emite el snapshot vencido
+```
+
+Resultado para el usuario: **la pantalla nunca se queda en blanco esperando la red** si ya consultó antes el catálogo, los artistas o los coleccionistas, y los datos siguen actualizándose en background sin bloquear la UI.
+
+### Cobertura de pruebas para estas mejoras
+
+Suite ejecutada con `:feature-home:testDebugUnitTest` filtrada a las capas que materializan estas prácticas — **61 tests verdes**:
+
+| Test                                   | Tipo              | Casos | Qué valida                                                                                  |
+| -------------------------------------- | ----------------- | :---: | ------------------------------------------------------------------------------------------- |
+| `RoomAlbumsLocalCacheTest`             | JVM (Robolectric) |   7   | Read/write, replace atómico, TTL, `readStale` offline, filas sin id.                        |
+| `RoomArtistsLocalCacheTest`            | JVM (Robolectric) |   6   | Idem para artistas.                                                                         |
+| `RoomCollectorsLocalCacheTest`         | JVM (Robolectric) |   6   | Idem para coleccionistas — **nuevo en este sprint** (HU05).                                 |
+| `RemoteHomeRepositoryTest` (extendido) | JVM               |  10   | Memoria emite primero; red sobreescribe Room; sin emisión duplicada; `addTrack` aislado IO. |
+| `RemoteArtistsRepositoryTest`          | JVM               |   8   | Idem para artistas (incluye casos de stale offline).                                        |
+| `RemoteCollectorsRepositoryTest`       | JVM               |   8   | Idem para coleccionistas — **nuevo en este sprint** (HU05).                                 |
+| `RemoteCommentsRepositoryTest`         | JVM               |   8   | Cache per-album + `mergePreservingLocalAppends` — **nuevo en este sprint** (HU09).          |
+| `CommentMapperTest`                    | JVM               |   8   | Mapeo DTO → dominio, descarte de comentarios sin descripción, clamp de rating (HU09).       |
+
+> Total acumulado en esta sección: **61 tests** (vs. 23 al cierre del Sprint 2).
+
+---
+
 ## Estrategia de pruebas
 
 - [[Estrategia de Pruebas|Estrategia-de-Pruebas]]
