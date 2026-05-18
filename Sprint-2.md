@@ -187,7 +187,7 @@ Resultado para el usuario: **la pantalla nunca se queda en blanco esperando la r
 
 ## Micro-optimizaciones (Android Lint)
 
-Se ejecutó **Android Lint** desde Android Studio (_Analyze → Inspect Code_, perfil filtrado a Android Lint) sobre el código de producción. Reporte HTML versionado en [`inspection-results/index.html`](../inspection-results/index.html).
+Se ejecutó **Android Lint** desde Android Studio (_Analyze → Inspect Code_, perfil filtrado a Android Lint) sobre el código de producción. Reporte HTML versionado en [`inspection-results/index.html`](../blob/main/inspection-results/index.html).
 
 **Resumen previo:** 27 warnings, todos del grupo `Android Lint: Performance`.
 
