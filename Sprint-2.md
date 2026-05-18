@@ -189,6 +189,10 @@ Resultado para el usuario: **la pantalla nunca se queda en blanco esperando la r
 
 Se ejecutó **Android Lint** desde Android Studio (_Analyze → Inspect Code_, perfil filtrado a Android Lint) sobre el código de producción. Reporte HTML versionado en [`inspection-results/index.html`](../blob/main/inspection-results/index.html).
 
+Se seleccionaron las opciones pertenecientes a Android Lint: `Android Lint:*`. Así se ve la configuración del `Inspection profile` en Android Studio:
+
+![](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/android_lint_code_style_config.png)
+
 **Resumen previo:** 27 warnings, todos del grupo `Android Lint: Performance`.
 
 | Inspección                  | Cant. | Archivos afectados                                      |
@@ -208,6 +212,8 @@ Se ejecutó **Android Lint** desde Android Studio (_Analyze → Inspect Code_, p
 ### Resultado
 
 Re-ejecutando Android Lint sobre la rama con los fixes aplicados, el reporte queda **sin hallazgos**.
+
+![](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/sprint2-post-refactor-inspection-result.png)
 
 | Métrica                              | Antes | Después |
 | ------------------------------------ | ----: | ------: |

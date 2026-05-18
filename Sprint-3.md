@@ -208,6 +208,10 @@ Suite ejecutada con `:feature-home:testDebugUnitTest` filtrada a las capas que m
 
 Se ejecutó **Android Lint** desde Android Studio (_Analyze → Inspect Code_, perfil filtrado a Android Lint) sobre el código de producción. Reporte HTML versionado en [`inspection-results/index.html`](../blob/main/inspection-results/index.html).
 
+Se seleccionaron las opciones pertenecientes a Android Lint: `Android Lint:*`. Así se ve la configuración del `Inspection profile` en Android Studio:
+
+![](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/android_lint_code_style_config.png)
+
 **Resumen previo:** 1 warning del grupo `Android Lint: Productivity`. El grupo `Performance` se mantuvo **en cero** desde el cierre del Sprint 2: ni HU05, ni HU08, ni HU09 introdujeron nuevas warnings de desempeño (Synthetic Accessor, Unconditional Logging Calls, Unused resources).
 
 | Inspección                 | Cant. | Archivos afectados                                               |
@@ -223,6 +227,8 @@ Se ejecutó **Android Lint** desde Android Studio (_Analyze → Inspect Code_, p
 ### Resultado
 
 Re-ejecutando Android Lint sobre la rama con el fix aplicado, el reporte queda **sin hallazgos**.
+
+![](https://github.com/Sergio-UniAndes/MISW4203-vinilos/wiki/images/sprint3-post-refactor-inspection-result.png)
 
 | Métrica                               | Antes | Después |
 | ------------------------------------- | ----: | ------: |
