@@ -182,7 +182,44 @@ _Resultados finales de profiling: comparativa entre sprints, tiempos de carga, u
 
 ## APK
 
-_Enlace al APK final del MVP._
+- **Descarga directa:** [vinilos-sprint3-avance-debug.apk](https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/download/v3.0.0-sprint3/vinilos-sprint3-avance-debug.apk)
+- **Página del release:** <https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/tag/v3.0.0-sprint3-avance>
+- **versionName:** `3.0.0-sprint3-avance`
+- **Backend esperado:** `https://back-vynils-production.up.railway.app/` (Railway, HTTPS). El APK funciona out-of-the-box; no requiere levantar nada local.
+
+> APK firmado con la _debug keystore_ universal. Habilita "Instalar apps de fuentes desconocidas" en tu dispositivo Android antes de instalar.
+
+### Cómo ejecutarlo en un emulador (Android Studio)
+
+1. **Crea/abre un emulador**: en Android Studio → **Tools → Device Manager** → si no tienes uno, **Create Device** → Pixel 8 + System Image **API 34** (Android 14). Pulsa el botón ▶️ junto al AVD para arrancarlo.
+
+2. **Verifica que `adb` lo ve**:
+
+   ```bash
+   adb devices
+   ```
+
+   Debe listar algo como `emulator-5554   device`.
+
+3. **Instala el APK** descargado del release:
+
+   ```bash
+   adb install -r ~/Downloads/vinilos-sprint3-avance-debug.apk
+   ```
+
+   > Alternativa sin terminal: arrastra el archivo `.apk` directamente sobre la ventana del emulador y Android Studio lo instala.
+
+4. **Abre la app** desde el cajón de aplicaciones del emulador (icono **Vinilos**), o lánzala con:
+
+   ```bash
+   adb shell am start -n com.misw4203.vinilos/.app.MainActivity
+   ```
+
+5. Selecciona un rol (**Visitor** o **Collector**), pulsa **Get Started** y deberías ver el catálogo de álbumes (HU01) y, en la pestaña _Artists_, el listado de artistas (HU03) cargados desde Railway. Como _Collector_, además aparece el botón **+ Add Album** para HU07.
+
+> Si el catálogo aparece vacío: confirma que el emulador tiene red (el icono de Wi-Fi en la barra de estado del emulador no debe estar tachado) y que Railway responde: `curl https://back-vynils-production.up.railway.app/albums | head -c 200`.
+
+> Si prefieres apuntar a un backend local, recompila el APK ajustando `BackendConfig.BASE_URL` en `core/utils/src/main/kotlin/com/misw4203/vinilos/core/utils/config/BackendConfig.kt` antes de generar la build (ver [README §4](https://github.com/Sergio-UniAndes/MISW4203-vinilos#4-configurar-la-url-del-backend-en-la-app)).
 
 ---
 
