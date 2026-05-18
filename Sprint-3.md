@@ -182,7 +182,7 @@ _Resultados finales de profiling: comparativa entre sprints, tiempos de carga, u
 
 ## APK
 
-- **Descarga directa:** [vinilos-sprint3-avance-debug.apk](https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/download/v3.0.0-sprint3/vinilos-sprint3-avance-debug.apk)
+- **Descarga directa:** [vinilos-sprint3-avance-debug.apk](https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/download/v3.0.0-sprint3-avance/vinilos-sprint3-avance-debug.apk)
 - **Página del release:** <https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/tag/v3.0.0-sprint3-avance>
 - **versionName:** `3.0.0-sprint3-avance`
 - **Backend esperado:** `https://back-vynils-production.up.railway.app/` (Railway, HTTPS). El APK funciona out-of-the-box; no requiere levantar nada local.
