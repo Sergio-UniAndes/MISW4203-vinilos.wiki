@@ -204,6 +204,40 @@ Suite ejecutada con `:feature-home:testDebugUnitTest` filtrada a las capas que m
 
 ---
 
+## Micro-optimizaciones (Android Lint)
+
+Se ejecutó **Android Lint** desde Android Studio (_Analyze → Inspect Code_, perfil filtrado a Android Lint) sobre el código de producción. Reporte HTML versionado en [`inspection-results/index.html`](../blob/main/inspection-results/index.html).
+
+**Resumen previo:** 1 warning del grupo `Android Lint: Productivity`. El grupo `Performance` se mantuvo **en cero** desde el cierre del Sprint 2: ni HU05, ni HU08, ni HU09 introdujeron nuevas warnings de desempeño (Synthetic Accessor, Unconditional Logging Calls, Unused resources).
+
+| Inspección                 | Cant. | Archivos afectados                                               |
+| -------------------------- | :---: | ---------------------------------------------------------------- |
+| Use KTX extension function |   1   | `CreateAlbumViewModel.kt` (línea 131, sugerencia `Bitmap.scale`) |
+
+### Solución aplicada
+
+| Inspección                 | Solución                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Use KTX extension function | El procesamiento de la cover en `CreateAlbumViewModel.processCoverImage()` (HU07) usaba `Bitmap.createScaledBitmap(square, maxSize, maxSize, true)`. Se reemplazó por la extensión KTX `square.scale(maxSize, maxSize)` de `androidx.core.graphics` (ya disponible vía `androidx.core:core-ktx` 1.13.1 declarada en `feature-home/build.gradle.kts`). El comportamiento es idéntico — la extensión envuelve la misma llamada nativa con `filter = true` como default — pero es la forma idiomática en Kotlin y elimina la única warning de Productivity reportada por Lint en este sprint. |
+
+### Resultado
+
+Re-ejecutando Android Lint sobre la rama con el fix aplicado, el reporte queda **sin hallazgos**.
+
+| Métrica                               | Antes | Después |
+| ------------------------------------- | ----: | ------: |
+| Android Lint: Productivity — warnings |     1 |   **0** |
+| Android Lint: Performance — warnings  |     0 |       0 |
+
+### Verificación de no-regresión
+
+- **JVM (todos los módulos, debug variant)**: `./gradlew test` — **171/171 verdes**, 0 fallos, 0 errores.
+- **E2E Espresso `:app`**: `./gradlew :app:connectedDebugAndroidTest` — **21/21 verdes** en `Pixel_10_Pro(AVD) - 17`.
+- **Instrumentadas Compose `:feature-home`**: `./gradlew :feature-home:connectedDebugAndroidTest` — **13/13 verdes**.
+- **Total automatizado:** **205 casos verdes** (171 JVM + 21 E2E + 13 Compose UI).
+
+---
+
 ## Estrategia de pruebas
 
 - [[Estrategia de Pruebas|Estrategia-de-Pruebas]]
