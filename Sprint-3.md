@@ -511,7 +511,13 @@ _Resultados de exploración manual o con herramienta (ej. Firebase Test Lab): fl
 
 ### Revisión de accesibilidad
 
-_Resultados del análisis con Accessibility Scanner: elementos sin content description, contraste de colores, tamaños de toque._
+Se ejecutó un recorrido completo de la app con **Google Accessibility Scanner** (modo _Record_) y **TalkBack** activo, cubriendo los flujos de _Visitor_ y _Collector_ (auth → albums → filtros → detalle → artists → search → collectors → search → add track → comment → create album). Sobre las 64 capturas generadas se consolidaron **7 categorías únicas** de hallazgos (descripción duplicada de la lupa, _Edit_/_Delete_ idénticos por tarjeta, touch target de 28dp en el rating selector, contraste de chips en _Create Album_, items sin label en bottom nav / chips / FAB, OCR sobre texto pintado en portadas, contraste de portadas oscuras).
+
+De esos, **5 categorías quedaron corregidas en código** (sin regresiones — 205/205 verde) y **2 quedan documentadas como no remediables** (texto detectado por OCR dentro de los assets de portada y contraste de imágenes que entrega el backend).
+
+El detalle completo del análisis, los fixes aplicados, las grabaciones antes/después y los hallazgos no remediables vive en la página dedicada:
+
+- [[Accesibilidad|Accesibilidad]]
 
 ### Reporte de defectos
 
