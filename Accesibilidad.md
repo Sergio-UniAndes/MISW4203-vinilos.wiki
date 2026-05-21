@@ -8,7 +8,9 @@ Página dedicada a las pruebas de accesibilidad ejecutadas en el Sprint 3 y a la
 
 Recorrido completo de la app ejecutado con **Google Accessibility Scanner** (modo _Record_) y **TalkBack** activo, **antes** de aplicar las correcciones de accesibilidad.
 
-> _Pendiente embeber video._
+https://github.com/user-attachments/assets/7b1891d2-b0c3-40da-9285-a98977eca4e6
+
+https://github.com/user-attachments/assets/f9c8f665-54dc-497c-887e-2690eba8bb56
 
 ---
 
