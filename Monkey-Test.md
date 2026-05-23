@@ -189,8 +189,6 @@ Si el objetivo es sólo estabilidad y cobertura, también conviene guardar la sa
 adb -s emulator-5556 shell monkey -p com.misw4203.vinilos --pct-flip 0 -v 4000 2>&1 | tee monkey-log-final.txt
 ```
 
---
-
 ## 7. Estado actual de la aplicación
 
 ### 7.1. Status de compilación
