@@ -70,9 +70,9 @@ Conclusión: el problema de `monkey-log15.txt` es del entorno (IME/monkey), no d
 
 | ID | Proceso afectado | Error (Short/Long Msg) | Logs donde aparece | Estado | Fix asociado | Link bug reportado |
 |----|------------------|------------------------|--------------------|--------|--------------|--------------------|
-| ERR-01 | `com.misw4203.vinilos` | `java.lang.IllegalStateException` / `Unsupported concurrent change during composition` | `monkey-log13.txt`, `monkey-log-fix-seed-18.txt` | ✅ Resuelto (re-test con `monkey-log-fix-seed-18.txt` sin crash) | `HomeScreen.kt` + snapshots inmutables en `RemoteHomeRepository.kt` | _pendiente_ |
-| ERR-02 | `com.misw4203.vinilos` | `java.lang.NullPointerException` (IME/TextField en Compose) | `monkey-log18.txt` | 🔴 Abierto | Sin fix específico registrado en este reporte | _pendiente_ |
-| ERR-03 | `com.google.android.inputmethod.latin` | `Native crash` / `Segmentation fault` | `monkey-log15.txt` | 📌 Externo (no app) | Mitigación de ruido: correr con `--pct-flip 0` | _pendiente_ |
+| ERR-01 | `com.misw4203.vinilos` | `java.lang.IllegalStateException` / `Unsupported concurrent change during composition` | `monkey-log13.txt`, `monkey-log-fix-seed-18.txt` | ✅ Resuelto (re-test con `monkey-log-fix-seed-18.txt` sin crash) | `HomeScreen.kt` + snapshots inmutables en `RemoteHomeRepository.kt` | [Issue_91](https://github.com/Sergio-UniAndes/MISW4203-vinilos/issues/91)|
+| ERR-02 | `com.misw4203.vinilos` | `java.lang.NullPointerException` (IME/TextField en Compose) | `monkey-log18.txt` | ✅ resuelto (re-test en `monkey-log-fix-seed-18.txt` sin crash) | safeNavigate helpers, desactivar `--pct-flip`, focus clearing en TextFields | [Issue_93](https://github.com/Sergio-UniAndes/MISW4203-vinilos/issues/93) |
+| ERR-03 | `com.google.android.inputmethod.latin` | `Native crash` / `Segmentation fault` | `monkey-log15.txt` | 📌 Externo (no app) | Mitigación de ruido: correr con `--pct-flip 0` | [Issue_92](https://github.com/Sergio-UniAndes/MISW4203-vinilos/issues/92) |
 
 
 ---
