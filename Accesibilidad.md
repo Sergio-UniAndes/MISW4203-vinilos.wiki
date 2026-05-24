@@ -98,11 +98,3 @@ Algunos hallazgos del scanner no se corrigieron de forma intencional. Se documen
 | `Item label` sobre el strip vertical de 6×144 px al borde derecho de la fila de filter chips                                                 | Es un chip parcialmente clipeado por la `LazyRow` con `horizontalScroll`. Es affordance intencional ("hay más al deslizar"). El chip completo sí tiene label cuando el usuario hace scroll; el clip parcial no es accionable.                                                                                                                                                               |
 | `Text contrast` 1.27–1.29 reportado por OCR sobre algunos chips ya corregidos                                                                | Falso positivo del análisis de píxeles del scanner. La paleta real es `onSurfaceVariant = #B8B4C4` sobre `surfaceContainerHigh = #2A2A2A`, ratio efectivo **6.4:1**. El scanner está midiendo bordes con antialiasing contra el background global `#131313`; verificado manualmente con un selector de color.                                                                               |
 | Elementos "fantasma" dentro de la barra de estado (sobre el reloj/notch en algunas capturas)                                                 | Son elementos del sistema operativo que entran en el frame de captura pero no son parte del árbol Compose de la app. No son accionables ni controlables por el cliente.                                                                                                                                                                                                                     |
-
----
-
-## Grabación posterior a las mejoras
-
-Recorrido equivalente al inicial, ejecutado con **Accessibility Scanner** y **TalkBack** activo **después** de aplicar las correcciones — para evidenciar que los hallazgos remediables ya no se reportan y que TalkBack anuncia los nombres y roles correctos.
-
-> _Pendiente embeber video._
