@@ -1,6 +1,6 @@
 # Pruebas de reconocimiento en Firebase Test Lab — Robo
 
-> Reporte de la ejecución de una **Prueba Robo** sobre la app Vinilos en **Firebase Test Lab** como parte del cierre del Sprint 3 (iteración 3, MISW4203). El objetivo es complementar el fuzzing local con Monkey (ver [[Monkey-Test|Monkey-Test]]) con un _crawl_ dirigido por modelo, ejecutado sobre un **dispositivo físico real** en la nube de Google, que ejercite la aplicación de forma automatizada y genere un sitemap, métricas de rendimiento, video de la sesión y un análisis automático de accesibilidad.
+> Reporte de la ejecución de una **Prueba Robo** sobre la app Vinilos en **Firebase Test Lab** como parte del cierre del Sprint 3. El objetivo es complementar el fuzzing local con Monkey (ver [[Monkey-Test|Monkey-Test]]) con un _crawl_ dirigido por modelo, ejecutado sobre un **dispositivo físico real** en la nube de Google, que ejercite la aplicación de forma automatizada y genere un sitemap, métricas de rendimiento, video de la sesión y un análisis automático de accesibilidad.
 
 ---
 
