@@ -537,9 +537,9 @@ Sin defectos abiertos al cierre del Sprint 3.
 
 ## APK
 
-- **Descarga directa:** [vinilos-sprint3-avance-debug.apk](https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/download/3.0.0-sprint3-avance/vinilos-sprint3-avance-debug.apk)
-- **Página del release:** <https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/tag/3.0.0-sprint3-avance>
-- **versionName:** `3.0.0-sprint3-avance`
+- **Descarga directa:** [vinilos-sprint3-debug.apk](https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/download/v3.0.0-sprint3/vinilos-sprint3-debug.apk)
+- **Página del release:** <https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/tag/v3.0.0-sprint3>
+- **versionName:** `v3.0.0-sprint3`
 - **Backend esperado:** `https://back-vynils-production.up.railway.app/` (Railway, HTTPS). El APK funciona out-of-the-box; no requiere levantar nada local.
 
 > APK firmado con la _debug keystore_ universal. Habilita "Instalar apps de fuentes desconocidas" en tu dispositivo Android antes de instalar.
@@ -559,7 +559,7 @@ Sin defectos abiertos al cierre del Sprint 3.
 3. **Instala el APK** descargado del release:
 
    ```bash
-   adb install -r ~/Downloads/vinilos-sprint3-avance-debug.apk
+   adb install -r ~/Downloads/vinilos-sprint3-debug.apk
    ```
 
    > Alternativa sin terminal: arrastra el archivo `.apk` directamente sobre la ventana del emulador y Android Studio lo instala.

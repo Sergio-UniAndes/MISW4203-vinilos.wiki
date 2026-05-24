@@ -19,7 +19,7 @@ https://github.com/user-attachments/assets/f9c8f665-54dc-497c-887e-2690eba8bb56
 - **Herramienta:** Google Accessibility Scanner (modo _Record_) + Google TalkBack.
 - **Dispositivo:** Pixel 10 Pro (AVD, API 35).
 - **Fecha de ejecución:** 2026-05-19.
-- **Resultados crudos:** carpeta [`results_Vinilos_2026-05-19-00_40_53/`](../tree/main/results_Vinilos_2026-05-19-00_40_53) del repositorio — 64 capturas `screenN.png` con sus respectivos `reportN.txt`.
+- **Resultados crudos:** descargar [`accessibility-scanner-results.zip`](https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/download/v3.0.0-sprint3/accessibility-scanner-results.zip) — 64 capturas `screenN.png` con sus respectivos `reportN.txt`.
 - **Flujo recorrido (en orden):**
   1. Pantalla de autenticación.
   2. Home como _Visitor_: listado de álbumes → filtros → detalle de álbum.

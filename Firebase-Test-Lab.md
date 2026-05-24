@@ -259,7 +259,7 @@ Todos los artefactos descargados desde la consola de Firebase Test Lab (botón _
 | `artifacts/0.png` … `artifacts/28.png` | 29 archivos | Capturas individuales de cada pantalla única visitada por Robo.                                      |
 | `artifacts/output/sitemap.png`         | —           | Grafo dirigido del crawl (la imagen embebida en §5.3 de este reporte).                               |
 
-> Enlace al folder: [`firebase-testlab-robo-artifacts/`](../tree/main/firebase-testlab-robo-artifacts).
+> Descargar artefactos: [`firebase-test-lab-robo-artifacts.zip`](https://github.com/Sergio-UniAndes/MISW4203-vinilos/releases/download/v3.0.0-sprint3/firebase-test-lab-robo-artifacts.zip).
 
 ---
 
